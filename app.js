@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? 'crm.demo.' + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? 'crm.demo2.' + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
@@ -77,8 +77,11 @@
       }
     } catch (e) { /* ignore corrupt data */ }
     if (DEMO !== undefined && !base.stops.length && !localStorage.getItem(STORE_KEY)) {
+      // Land points from Osborne Park south to Mandurah.
+      var pts = [['Osborne Park', -31.899, 115.810], ['Innaloo', -31.892, 115.795], ['Wembley', -31.935, 115.800], ['Leederville', -31.935, 115.841], ['Subiaco', -31.949, 115.826], ['Morley', -31.890, 115.900], ['Maylands', -31.930, 115.900], ['Belmont', -31.953, 115.933], ['Victoria Park', -31.976, 115.896], ['Nedlands', -31.982, 115.806], ['Claremont', -31.980, 115.780], ['Booragoon', -32.036, 115.834], ['Willetton', -32.057, 115.884], ['Cannington', -32.017, 115.936], ['Thornlie', -32.060, 115.960], ['Fremantle', -32.056, 115.748], ['Spearwood', -32.100, 115.770], ['Bibra Lake', -32.093, 115.826], ['Jandakot', -32.100, 115.870], ['Canning Vale', -32.067, 115.915], ['Armadale', -32.153, 116.015], ['Success', -32.145, 115.852], ['Kwinana', -32.240, 115.800], ['Rockingham', -32.277, 115.730], ['Baldivis', -32.340, 115.790], ['Warnbro', -32.340, 115.770], ['Karnup', -32.400, 115.800], ['Lakelands', -32.490, 115.770], ['Greenfields', -32.520, 115.760], ['Mandurah', -32.530, 115.745]];
       for (var i = 0; i < Math.min(+DEMO, 60); i++) {
-        base.stops.push({ id: 'demo' + i, tag: 'SC', label: 'Sample stop ' + (i + 1) + ', Perth WA', lat: -31.95 + ((i * 37) % 23 - 11) * 0.012, lon: 115.86 + ((i * 53) % 29 - 14) * 0.011, est: 5, num: i + 1, kind: 'D' });
+        var pt = pts[i % pts.length];
+        base.stops.push({ id: 'demo' + i, tag: 'SC', label: 'Sample stop ' + (i + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1, kind: 'D' });
       }
       base.nextNum = base.stops.length + 1;
     }
