@@ -617,7 +617,7 @@
         display.textContent = 'Estimate unavailable: ' + error.message;
       }
     };
-    function withReckoner(s) { return s && window.PayReckoner ? Object.assign({}, s, { reckoner: window.PayReckoner }) : s; }
+    function withReckoner(s) { return s && window.PayReckoner ? Object.assign({}, s, { reckoner: window.PayReckoner }, DEMO !== undefined ? { 'use-reckoner': 'yes' } : {}) : s; }
     function payUsed() {
       if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
       return typeof PAY_PRESETS !== 'undefined' && PAY_PRESETS.courier ? withReckoner(Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v)) : null;
