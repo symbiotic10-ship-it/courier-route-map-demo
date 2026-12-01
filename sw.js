@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE = 'crm-static-v410';
+var CACHE = 'crm-static-v411';
 var TILES = 'crm-tiles-v1';
 var MAX_TILES = 400;
 var ASSETS = [
@@ -9,6 +9,7 @@ var ASSETS = [
   './style.css',
   './app.js',
   './route-logic.js',
+  './pay-reckoner.js',
   './address-notes.js',
   './expense-ledger.js',
   './log-backup.js',

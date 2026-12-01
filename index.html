@@ -210,6 +210,9 @@
             <label>Does the base rate include GST?
               <select id="pay-base-gst"><option value="">Not sure / not set</option><option value="exclusive">Before GST</option><option value="inclusive">Includes GST</option></select>
             </label>
+            <label>Price linked jobs by the Capital WA distance sheet (pickup to drop-off km)?
+              <select id="pay-use-reckoner"><option value="">No (use the percent rates below)</option><option value="yes">Yes (Capital WA sheet, 1-50 km)</option><option value="no">No</option></select>
+            </label>
             <label>Default contractor share of company job price (%)
               <input id="pay-contractor-share" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="e.g. 50">
             </label>
@@ -825,6 +828,7 @@
   <script src="vendor/leaflet.js"></script>
   <script src="vendor/maplibre-gl.js"></script>
   <script src="vendor/leaflet-maplibre-gl.js"></script>
+  <script src="pay-reckoner.js"></script>
   <script src="route-logic.js"></script>
   <script src="address-notes.js"></script>
   <script src="expense-ledger.js"></script>

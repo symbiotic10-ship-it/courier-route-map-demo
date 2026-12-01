@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? 'crm.demo3.' + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? 'crm.demo4.' + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
@@ -80,10 +80,13 @@
       // Land points from Osborne Park south to Mandurah.
       var pts = [['Osborne Park', -31.899, 115.810], ['Innaloo', -31.892, 115.795], ['Wembley', -31.935, 115.800], ['Leederville', -31.935, 115.841], ['Subiaco', -31.949, 115.826], ['Morley', -31.890, 115.900], ['Maylands', -31.930, 115.900], ['Belmont', -31.953, 115.933], ['Victoria Park', -31.976, 115.896], ['Nedlands', -31.982, 115.806], ['Claremont', -31.980, 115.780], ['Booragoon', -32.036, 115.834], ['Willetton', -32.057, 115.884], ['Cannington', -32.017, 115.936], ['Thornlie', -32.060, 115.960], ['Fremantle', -32.056, 115.748], ['Spearwood', -32.100, 115.770], ['Bibra Lake', -32.093, 115.826], ['Jandakot', -32.100, 115.870], ['Canning Vale', -32.067, 115.915], ['Armadale', -32.153, 116.015], ['Success', -32.145, 115.852], ['Kwinana', -32.240, 115.800], ['Rockingham', -32.277, 115.730], ['Baldivis', -32.340, 115.790], ['Warnbro', -32.340, 115.770], ['Karnup', -32.400, 115.800], ['Lakelands', -32.490, 115.770], ['Greenfields', -32.520, 115.760], ['Mandurah', -32.530, 115.745]];
       for (var i = 0; i < Math.min(+DEMO, 60); i++) {
-        var pt = pts[i % pts.length];
+        var job = Math.floor(i / 2);
+        var isPickup = i % 2 === 0;
+        var pt = isPickup ? pts[job % pts.length] : pts[(job * 7 + 11) % pts.length];
         var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
-        base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[i % codes.length], label: 'Sample stop ' + (i + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1, kind: 'D' });
+        base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[job % codes.length], jobId: 'demojob' + job, jobName: 'Job ' + (job + 1), kind: isPickup ? 'P' : 'D', label: (isPickup ? 'Pickup ' : 'Drop-off ') + (job + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1 });
       }
+      base.nextJobNum = Math.ceil(base.stops.length / 2) + 1;
       base.nextNum = base.stops.length + 1;
     }
     if (base.stops.some(function (s) { return s.tag === 'R' && (typeof s.num !== 'number' || s.num < 1); })) {
@@ -274,7 +277,7 @@
             'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76',
             'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92' };
     var addedFields = Object.keys(rateDefaults).concat(['estimate-base', 'base-gst', 'detention-gst', 'deduction-admin',
-      'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst']);
+      'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst', 'use-reckoner']);
     var fields = ['mode', 'base', 'contractor-share', 'heavy-type', 'heavy', 'distance', 'surcharge-type', 'surcharge', 'weekly-cap', 'cap-gst', 'gst', 'fuel-price', 'fuel-use', 'company-email', 'company-phone'].concat(addedFields);
     var choices = {
       mode: ['', 'job', 'fixed', 'hourly', 'manual'],
@@ -284,7 +287,8 @@
       gst: ['', 'yes', 'no'],
       'base-gst': ['', 'inclusive', 'exclusive'],
       'detention-gst': ['', 'inclusive', 'exclusive'],
-      'deductions-gst': ['', 'inclusive', 'exclusive']
+      'deductions-gst': ['', 'inclusive', 'exclusive'],
+      'use-reckoner': ['', 'yes', 'no']
     };
     var status = $('pay-settings-status');
     var savedEstimateSettings = null;
@@ -584,10 +588,10 @@
         display.textContent = 'Estimate unavailable: check pay settings.';
         return;
       }
-      var settingsUsed = savedEstimateSettings;
+      var settingsUsed = withReckoner(savedEstimateSettings);
       // Nothing saved yet: use the Courier sample rates so the estimate still works, marked as a sample.
       if (!settingsUsed && typeof PAY_PRESETS !== 'undefined' && PAY_PRESETS.courier) {
-        settingsUsed = Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v);
+        settingsUsed = withReckoner(Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v));
       }
       if (!settingsUsed) {
         display.textContent = 'Estimate unavailable: save an approximate base in Pay.';
@@ -613,9 +617,10 @@
         display.textContent = 'Estimate unavailable: ' + error.message;
       }
     };
+    function withReckoner(s) { return s && window.PayReckoner ? Object.assign({}, s, { reckoner: window.PayReckoner }) : s; }
     function payUsed() {
-      if (savedEstimateSettings) return savedEstimateSettings;
-      return typeof PAY_PRESETS !== 'undefined' && PAY_PRESETS.courier ? Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v) : null;
+      if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
+      return typeof PAY_PRESETS !== 'undefined' && PAY_PRESETS.courier ? withReckoner(Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v)) : null;
     }
     payJobSummary = function (jobId, day) {
       var used = payUsed();
@@ -663,7 +668,7 @@
         note: 'For subcontractors at courier companies or local fleets. You pay your own fuel.',
         v: { mode: 'job', base: '15.00', 'estimate-base': '15.00', 'base-gst': 'exclusive', 'contractor-share': '70', 'heavy-type': 'flat', heavy: '10.00', distance: '1.10', 'surcharge-type': 'percent', surcharge: '13.5', 'cap-gst': '', gst: 'yes', 'fuel-price': '2.08', 'fuel-use': '10.5',
           'rate-percent-SC': '100', 'rate-percent-SH': '135.14', 'rate-percent-EX': '115', 'rate-percent-EC': '124.92', 'rate-percent-ESW': '129.28', 'rate-percent-EH': '168.92', 'rate-percent-VC': '175.08', 'rate-percent-E1V': '328.38',
-                    'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76', 'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92',
+                    'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76', 'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92', 'use-reckoner': 'yes',
           'detention-gst': 'exclusive', 'deduction-admin': '35.00', 'deduction-insurance': '45.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive' }
       },
       parcel: {
@@ -1503,7 +1508,7 @@
   }
 
   function isLicensed() {
-    return !!localStorage.getItem(LICENSE_KEY);
+    return DEMO !== undefined || !!localStorage.getItem(LICENSE_KEY);
   }
 
   function canUse() {

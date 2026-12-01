@@ -237,6 +237,16 @@
     return out;
   }
 
+  function reckoned(settings, code, km) {
+    var t = settings.reckoner;
+    if (!t || settings['use-reckoner'] !== 'yes' || !t.codes || !t.codes[code] || !(km > 0)) return null;
+    var row = t.codes[code];
+    var n = row.length;
+    var i = Math.max(1, Math.ceil(km - 1e-9));
+    // Past the last row the sheet's final per-km step carries on.
+    return i <= n ? row[i - 1] : row[n - 1] + (i - n) * (row[n - 1] - row[n - 2]);
+  }
+
   function estimateDay(stops, entries, day, settings) {
     if (!Array.isArray(stops) || !Array.isArray(entries) || !settings) throw new Error('Estimate data is unavailable.');
     if (settings.mode === 'hourly' || settings.mode === 'fixed' || settings.mode === 'manual') {
@@ -311,6 +321,22 @@
       var perDropMap = null;
       var dropCount = linked ? Math.max(1, drops.filter(function (p) { return !p.cancelled; }).length, activeDrops) : 1;
       if (amount !== null) amount *= dropCount;
+      // Distance-sheet pricing (Capital): pickup-to-drop km looked up per code. Needs coordinates; otherwise the percent rate stands.
+      var reckUsed = false;
+      var pickupPt = null;
+      group.active.concat(group.entries, plan).forEach(function (s0) {
+        var sp = liveById[s0.stopId] || s0;
+        if (!pickupPt && sp.kind === 'P' && hasCoords(sp)) pickupPt = sp;
+      });
+      var reckFor = function (c, d0) {
+        var d = liveById[d0.stopId || d0.id] || d0;
+        return pickupPt && hasCoords(d) ? reckoned(settings, c, roadKm(pickupPt, d)) : null;
+      };
+      if (amount !== null && linked && dropCount === 1 && settings.reckoner) {
+        var only = group.active.filter(function (s) { return s.kind === 'D'; })[0] || drops.filter(function (p) { return !p.cancelled; })[0];
+        var rk = only ? reckFor(code, only) : null;
+        if (rk !== null) { amount = rk; reckUsed = true; }
+      }
       // Each drop-off is paid at its own code (the pickup's code counts too, whichever is higher).
       if (amount !== null && linked && dropCount > 1) {
         var codeOf = function (s0) {
@@ -336,6 +362,8 @@
           var c = higher(pickupCode, codeOf(dropItems[id])) || 'SC';
           var pct = rateOf(c);
           if (pct === null) pct = number(settings['rate-percent-SC']);
+          var rkd = reckFor(c, dropItems[id]);
+          if (rkd !== null) { reckUsed = true; return rkd; }
           return pct === null ? null : Math.round(base * pct + Number.EPSILON * Math.max(1, Math.abs(base * pct)) * 2);
         });
         if (perDrop.length === dropCount && perDrop.every(function (v) { return v !== null; })) {
@@ -352,7 +380,7 @@
       }
       // Long runs: the country rate (A$ per km) is added for the run distance beyond 30 km.
       var perKm = number(settings.distance);
-      if (amount !== null && perKm) {
+      if (amount !== null && perKm && !reckUsed) {
         var withKm = group.entries.find(function (e) { return e.jobKm != null; });
         var runKm = withKm ? withKm.jobKm : group.active.length > 1 ? jobKm(group.active) : 0;
         if (runKm > 30) amount += Math.round((runKm - 30) * perKm * 100);
