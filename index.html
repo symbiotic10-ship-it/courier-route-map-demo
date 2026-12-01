@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Courier Route Map</title>
+  <meta name="theme-color" content="#0b1f3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Courier Route">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="ios-banner" hidden>
+    <span>Install this app: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span>
+    <button id="ios-banner-close" type="button" aria-label="Dismiss">&times;</button>
+  </div>
+
+  <div id="petrol" hidden>
+    <div id="petrol-bar">
+      <button id="petrol-back" type="button">Back to map</button>
+      <a id="petrol-ext" href="https://www.fuelwatch.wa.gov.au/" target="_blank" rel="noopener">Open in pop-up</a>
+    </div>
+    <div id="petrol-clip">
+      <iframe id="petrol-frame" title="FuelWatch" allow="geolocation"></iframe>
+    </div>
+  </div>
+
+  <div id="app">
+    <div id="map" aria-label="Route map"></div>
+    <div id="map-top-actions">
+      <button id="btn-wide" type="button">Add / Stops</button>
+      <button id="btn-hide-ui" type="button" aria-label="Hide or show map buttons" aria-pressed="false">&#9650;</button>
+    </div>
+    <div id="map-follow-actions">
+      <button id="btn-follow" type="button">GPS</button>
+      <button id="btn-times" type="button">Times on</button>
+      <div id="map-clock">Time now <time id="map-clock-time"></time></div>
+      <div id="map-pay-actions">
+        <button id="btn-map-pay" type="button">Pay</button>
+        <button id="btn-pay-display" type="button" aria-controls="map-pay-status" aria-pressed="false">Pay off</button>
+        <button id="btn-pay-log" type="button">Pay log</button>
+        <div id="driver-fatigue">
+          <button id="btn-driver-fatigue" type="button" aria-label="Driver fatigue self-rating" aria-describedby="driver-fatigue-status" aria-controls="driver-fatigue-popup" aria-expanded="false">
+            Fatigue <span id="driver-fatigue-current" aria-hidden="true"></span>
+            <span id="driver-fatigue-status" class="fatigue-visually-hidden">Not rated</span>
+          </button>
+          <div id="driver-fatigue-popup" role="group" aria-label="Rate your fatigue level" hidden>
+            <button type="button" data-fatigue-level="1" data-fatigue-label="Alert" aria-label="1: Alert" aria-pressed="false" title="1: Alert"></button>
+            <button type="button" data-fatigue-level="2" data-fatigue-label="A little tired" aria-label="2: A little tired" aria-pressed="false" title="2: A little tired"></button>
+            <button type="button" data-fatigue-level="3" data-fatigue-label="Moderately tired" aria-label="3: Moderately tired" aria-pressed="false" title="3: Moderately tired"></button>
+            <button type="button" data-fatigue-level="4" data-fatigue-label="Very tired" aria-label="4: Very tired" aria-pressed="false" title="4: Very tired"></button>
+            <button type="button" data-fatigue-level="5" data-fatigue-label="Extremely tired" aria-label="5: Extremely tired" aria-pressed="false" title="5: Extremely tired"></button>
+          </div>
+        </div>
+      </div>
+      <div id="map-pay-status" role="status" hidden>Rough estimate unavailable. Save an approximate base in Pay settings.</div>
+      <details id="map-pay-quick" hidden>
+        <summary>Set Pay</summary>
+        <div id="map-pay-quick-list"></div>
+      </details>
+    </div>
+<button id="btn-addup" type="button">Add up/time</button>
+<button id="btn-sort" type="button">Sort/order</button>
+<button id="btn-undo" type="button" hidden>Undo</button>
+<button id="btn-redo" type="button" hidden>Redo</button>
+    <div id="map-photo-actions" hidden>
+      <button id="btn-map-snapshot" type="button">Snapshot</button>
+      <button id="btn-goods-photo" type="button">Goods photo</button>
+    </div>
+    <p id="map-hint">Map: pinch with two fingers to zoom in or out. Tap the map to drop a pin.</p>
+
+    <section id="panel">
+      <div id="summary-top" aria-live="polite"></div>
+      <header id="topbar">
+        <strong>Courier Driver Multiple Address App Australia</strong>
+        <a id="software-credit" href="https://morrowbytesoftware.framer.website/" target="_blank" rel="noopener noreferrer">Morrowbyte Software</a>
+        <p id="weather" role="status">Loading weather...</p>
+        <button id="btn-panel-add-stops" type="button">Add stops</button>
+        <button id="tools-close" type="button">Close window</button>
+        <button id="btn-help" type="button">Help / Step-by-Step</button>
+        <span id="trial-chip"></span>
+        <button id="btn-petrol" type="button">FuelDaddy</button>
+        <button id="btn-fuelwatch" type="button">FuelWatch</button>
+        <a id="road-help-lunch" class="road-help" href="https://www.google.com/maps/search/?api=1&amp;query=lunch%20bar%20cafe%20takeaway%20deli%20near%20me" target="_blank" rel="noopener noreferrer">Lunch Bar / Cafe</a>
+        <a id="road-help-mechanic" class="road-help" href="https://www.google.com/maps/search/?api=1&amp;query=mechanic%20near%20me" target="_blank" rel="noopener noreferrer">Mechanic</a>
+        <a id="road-help-tyres" class="road-help" href="https://www.google.com/maps/search/?api=1&amp;query=cheap%20tyres%20near%20me" target="_blank" rel="noopener noreferrer">Cheap Tyres</a>
+        <a id="road-help-tow" class="road-help" href="https://www.google.com/maps/search/?api=1&amp;query=24%20hour%20tow%20truck%20near%20me" target="_blank" rel="noopener noreferrer">Tow Truck</a>
+        <details id="contact-menu">
+          <summary>Company &amp; Other Contacts / Emergency</summary>
+          <label for="contact-company-name">Contact name</label>
+          <input id="contact-company-name" type="text" maxlength="80" placeholder="e.g. Manager or Home">
+          <label for="contact-company-number">Phone number</label>
+          <input id="contact-company-number" type="tel" inputmode="tel" maxlength="40" autocomplete="tel" placeholder="Enter phone number">
+          <div class="contact-number-row">
+            <button id="contact-company-save" type="button">Save contact</button>
+            <button id="contact-company-cancel" type="button" hidden>Cancel edit</button>
+          </div>
+          <p id="contact-status" class="note" role="status">Saved on this device, separately from pay settings.</p>
+          <div id="contact-list"></div>
+          <button id="contact-emergency-call" type="button">Call 000</button>
+          <p class="note">000 is for police, fire or ambulance emergencies in Australia.</p>
+        </details>
+        <button id="btn-theme" type="button" aria-label="Colour theme">Day</button>
+        <button id="btn-call" type="button" hidden>Call</button>
+        <button id="btn-sms" type="button" hidden>SMS</button>
+        <div class="pay-log-actions">
+          <button id="btn-log" type="button">Log</button>
+          <button id="btn-pay-rates" type="button" aria-controls="pay-settings">Driver / pay rates</button>
+        </div>
+        <button id="btn-buy" type="button">Buy</button>
+      </header>
+      <div id="route-tools">
+        <div class="inline">
+          <button id="btn-notes" type="button">Notes</button>
+          <button id="btn-expenses" type="button">Fuel / Expenses</button>
+          <button id="btn-clear-map-cache" type="button">Clear map cache</button>
+        </div>
+        <details id="notes-settings">
+          <summary id="notes-title">Business notes and backups</summary>
+          <p id="notes-count" class="note" role="status"></p>
+          <div class="inline">
+            <button id="notes-export" type="button">Save new notes backup</button>
+            <button id="notes-export-update" type="button">Update existing notes backup</button>
+            <button id="notes-import" type="button">Restore notes backup</button>
+            <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive</a>
+            <input id="notes-file" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p class="note">Notes auto-save on this device. Save a new backup to Downloads, or choose Update existing notes backup to overwrite a previous notes file. Upload it to Google Drive manually and keep another safe copy, such as a USB drive. Drive does not sync automatically. Updating files in place needs the Android app or a supported desktop browser; other browsers can save a new copy.</p>
+        </details>
+      </div>
+      <div class="inline">
+        <button id="btn-route-save" type="button">Save route</button>
+        <button id="btn-route-share" type="button">Email / Share route</button>
+        <button id="btn-route-open" type="button">Open route</button>
+        <input id="route-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <dialog id="route-open-dialog">
+        <h2>Open route</h2>
+        <p id="route-open-summary"></p>
+        <p>Save your current route first if you need a backup. Logs and saved addresses stay on this device.</p>
+        <div class="log-actions">
+          <button id="route-backup" type="button">Save current route</button>
+          <button id="route-append" type="button">Add to current stops</button>
+          <button id="route-replace" type="button">Start fresh route</button>
+          <button id="route-open-close" type="button">Cancel</button>
+        </div>
+      </dialog>
+      <dialog id="notes-import-dialog">
+        <h2>Restore business notes</h2>
+        <p id="notes-import-summary"></p>
+        <label>Existing notes
+          <select id="notes-import-mode">
+            <option value="keep">Keep existing notes; add new entries only</option>
+            <option value="update">Update / overwrite notes for matching addresses</option>
+            <option value="replace">Replace all notes with this backup</option>
+          </select>
+        </label>
+        <div class="log-actions">
+          <button id="notes-backup-before-import" type="button">Save current notes first</button>
+          <button id="notes-import-confirm" type="button">Restore notes</button>
+          <button id="notes-import-close" type="button">Cancel</button>
+        </div>
+      </dialog>
+      <details id="pay-settings">
+        <summary>Settings: Driver &amp; pay rates</summary>
+        <div id="pay-important" class="note" role="note">
+          <strong>These pay results are estimates &mdash; get more realistic results.</strong><br>
+          Starter numbers only give a rough idea. Tap below to send a ready-made text or email to your company so you can plug in your real rates.
+          <button id="pay-ask-jump" type="button">Ask My Company Now &darr;</button>
+        </div>
+        <button id="pay-settings-help" type="button">Driver pay instructions</button>
+        <p class="note">Leave unknown fields blank. The map can show a rough per-job base estimate, not confirmed pay. Full pay calculations are not connected yet.</p>
+        <form id="pay-settings-form">
+          <label>Start with a sample rate (optional)
+            <select id="pay-preset">
+              <option value="">Choose the closest match</option>
+              <option value="courier">Courier Van / Ute (own ABN, paid per job)</option>
+              <option value="parcel">Parcel Run (paid per drop / parcel)</option>
+              <option value="truck">Owner-Driver Truck (% of job / any tonne)</option>
+              <option value="company">Company Driver (wages / fleet)</option>
+              <option value="amazon">Amazon Flex (4-hour delivery block)</option>
+              <option value="uber">Uber Eats / DoorDash (food &amp; grocery app)</option>
+              <option value="taxi">Rideshare or Taxi (UberX / DiDi / 50-50 cab)</option>
+            </select>
+          </label>
+          <p id="pay-preset-note" class="note">Pick the closest match to test the app. You can change any number later.</p>
+          <div class="expense-fields">
+            <label>Pay mode
+              <select id="pay-mode">
+                <option value="">Choose a pay mode</option>
+                <option value="job">Per job</option>
+                <option value="fixed">Fixed run / shift</option>
+                <option value="hourly">Hourly</option>
+                <option value="manual">Manual fares / block payout</option>
+              </select>
+            </label>
+            <label>Base rate (A$ per job, shift or hour)
+              <input id="pay-base" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Temporary approximate SC base per job (A$)
+              <input id="pay-estimate-base" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Your best guess, optional">
+            </label>
+            <label>Does the base rate include GST?
+              <select id="pay-base-gst"><option value="">Not sure / not set</option><option value="exclusive">Before GST</option><option value="inclusive">Includes GST</option></select>
+            </label>
+            <label>Default contractor share of company job price (%)
+              <input id="pay-contractor-share" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="e.g. 50">
+            </label>
+            <label>Heavy bonus for weight over 25 kg
+              <select id="pay-heavy-type"><option value="">Not set</option><option value="flat">Flat amount</option><option value="per_kg">Per kg over 25 kg</option></select>
+            </label>
+            <label>Heavy bonus amount (A$)
+              <input id="pay-heavy" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Distance / country rate (A$ per km)
+              <input id="pay-distance" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Fuel surcharge
+              <select id="pay-surcharge-type"><option value="">Not set</option><option value="none">None</option><option value="percent">Percent of pay</option><option value="per_km">A$ per km</option></select>
+            </label>
+            <label>Fuel surcharge value (% or A$ per km)
+              <input id="pay-surcharge" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Weekly fuel surcharge cap (A$, optional)
+              <input id="pay-weekly-cap" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 200.00">
+            </label>
+            <label>Does the weekly cap include GST?
+              <select id="pay-cap-gst"><option value="">Not sure / not set</option><option value="before">Before GST</option><option value="after">Including GST</option></select>
+            </label>
+            <label>GST registered?
+              <select id="pay-gst"><option value="">Not known / not selected</option><option value="yes">Yes</option><option value="no">No</option></select>
+            </label>
+            <label>Today's fuel price (A$ per litre)
+              <input id="pay-fuel-price" type="number" min="0" step="0.001" inputmode="decimal" placeholder="e.g. 1.85">
+            </label>
+            <label>Vehicle fuel use (litres per 100 km)
+              <input id="pay-fuel-use" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+          </div>
+          <h3>Service rate percentages</h3>
+          <p class="note">Full rate as a percentage of the SC base: 100% is the base, 113% is the base plus 13%. These examples need company confirmation. Leave unknown rates blank. The rough estimate uses your temporary base, or your saved base in per-job mode, and these percentages. It does not add GST, surcharge, bonuses or subtract deductions.</p>
+          <div class="expense-fields">
+            <label>SC (%) <input id="pay-rate-percent-SC" type="number" min="0" step="0.01" inputmode="decimal" value="100"></label>
+            <label>SH (%) <input id="pay-rate-percent-SH" type="number" min="0" step="0.01" inputmode="decimal" value="113"></label>
+            <label>EX / Express (%) <input id="pay-rate-percent-EX" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            <label>EC (%) <input id="pay-rate-percent-EC" type="number" min="0" step="0.01" inputmode="decimal" value="125"></label>
+            <label>ESW (%) <input id="pay-rate-percent-ESW" type="number" min="0" step="0.01" inputmode="decimal" value="125"></label>
+            <label>EH (%) <input id="pay-rate-percent-EH" type="number" min="0" step="0.01" inputmode="decimal" value="141"></label>
+            <label>VC (%) <input id="pay-rate-percent-VC" type="number" min="0" step="0.01" inputmode="decimal" value="175"></label>
+            <label>E1V (%) <input id="pay-rate-percent-E1V" type="number" min="0" step="0.01" inputmode="decimal" value="175"></label>
+          </div>
+          <h3>Detention and weekly deductions</h3>
+          <p class="note">When pay is connected, detention will be entered manually per job. Enter weekly fees according to the GST selection below. For mixed GST treatment, enter the final amounts and select includes GST. Leave unknown amounts blank.</p>
+          <div class="expense-fields">
+            <label>Detention GST treatment
+              <select id="pay-detention-gst"><option value="">Not sure / not set</option><option value="inclusive">Amount includes GST</option><option value="exclusive">Amount excludes GST</option></select>
+            </label>
+            <label>Weekly admin fees (A$) <input id="pay-deduction-admin" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            <label>Weekly insurance (A$) <input id="pay-deduction-insurance" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            <label>Weekly communications (A$) <input id="pay-deduction-comms" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            <label>Other weekly deductions (A$) <input id="pay-deduction-other" type="number" min="0" step="0.01" inputmode="decimal"></label>
+            <label>Weekly deductions GST treatment
+              <select id="pay-deductions-gst"><option value="">Not sure / not set</option><option value="inclusive">Amounts include GST</option><option value="exclusive">Amounts exclude GST</option></select>
+            </label>
+          </div>
+          <p class="note">A surcharge is paid by your company; it is separate from your fuel costs. Leave the cap or its GST treatment blank if unknown. The cap is saved but not calculated yet. Enter fuel price and vehicle consumption yourself; FuelWatch and FuelDaddy do not automatically supply them. Rates are saved only on this device and are not included in existing backups.</p>
+          <h3 id="pay-ask-heading">Ask your company for pay rates</h3>
+          <div class="expense-fields">
+            <label>Company / fleet email (optional)
+              <input id="pay-company-email" type="email" maxlength="254" autocomplete="email">
+            </label>
+            <label>Company / fleet mobile (optional)
+              <input id="pay-company-phone" type="tel" maxlength="40" autocomplete="tel">
+            </label>
+          </div>
+          <p class="note">The pay-rate questions are already prepared automatically. Tap Email, SMS or Copy to use them; the draft includes values currently shown above. Review it before sending. Email needs an installed email app with an account set up; SMS needs a messaging app and SMS service to send. The full request is also shown below Email or SMS for manual copying if your messaging app cuts it short. Save pay settings to keep these contacts on this device. If a contact is blank, choose one in your email or messaging app. Long SMS messages may be split and charged as multiple messages.</p>
+          <div class="log-actions">
+            <button id="pay-request-email" type="button">Email company for pay info</button>
+            <button id="pay-request-sms" type="button">SMS company for pay info</button>
+            <button id="pay-request-copy" type="button">Copy request</button>
+            <button id="pay-request-share" type="button">Share request</button>
+          </div>
+          <label id="pay-request-copy-label" hidden>          Full request text
+                      <textarea id="pay-request-copy-text" rows="12" readonly></textarea>
+          </label>
+          <button type="submit" id="pay-settings-save">Save pay settings</button>
+          <p id="pay-settings-status" class="note" role="status"></p>
+        </form>
+        <button id="pay-settings-close" type="button">Close driver / pay rates</button>
+      </details>
+      <details id="settings">
+        <summary>Settings: Geoapify key</summary>
+        <label>Geoapify key (for address and business search)
+          <input id="tt-key" type="text" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <button id="tt-paste" type="button">Paste</button>
+        <button id="tt-save" type="button">Save key</button>
+        <button id="tt-get" type="button">Get a key</button>
+        <ol class="note"><li>Tap Get a key (opens geoapify.com).</li><li>Sign in with Google or email.</li><li>Open Projects, then your project.</li><li>Tap API Keys.</li><li>Tap the copy icon next to the key.</li><li>Come back here and tap Paste.</li><li>Tap Save key.</li></ol>
+      </details>
+
+      <dialog id="help-dialog">
+        <h2>How to use</h2>
+        <div id="help-body">
+          <h3>Quick guide</h3>
+          <ol>
+            <li><b>First, save your Geoapify key:</b> Open <b>Settings: Geoapify key</b>, tap <b>Get a key</b>, then <b>Paste</b> and <b>Save key</b>. Do this before anything else; address and business search need it.</li>
+            <li><b>Set up pay rates:</b> Open <b>Settings: Driver &amp; pay rates</b>. Enter and save what you know, or a temporary approximate per-job base. Turn Pay on for a rough estimate; choose a pay code for each job. Full pay is not calculated yet.</li>
+            <li><b>Add delivery jobs:</b> Use <b>Add stops</b> for pickups and drop-offs. Follow the route, then use <b>Arrive</b> and <b>Out</b> to record times. Jobs and delivery pay do not go in the expense calculator.</li>
+            <li><b>Record receipts:</b> Open <b>Fuel / Expenses</b> for fuel, tyres, service and other out-of-pocket costs. The quick calculator adds receipt amounts using <b>+</b>; fill an amount box, check the details and save the receipt.</li>
+            <li><b>Contacts and emergency:</b> Expand <b>Company &amp; Other Contacts / Emergency</b> to save names and numbers, call or SMS. <b>Call 000</b> asks for confirmation before opening the dialler.</li>
+            <li><b>Tax and accountant:</b> In <b>Fuel / Expenses</b>, open <b>Expenses &amp; Tax Reserve</b>. Choose a quarter or financial year, enter the manual figures and save. Copy the accountant email, then choose <b>Email / share accountant report</b> and your email app. Open the HTML report in a browser to print or save as PDF. Keep receipts and backups; this is a guide, not a tax return.</li>
+          </ol>
+          <h3>Detailed instructions</h3>
+          <h3>1. First: get and SAVE your free key (before anything else)</h3><ul><li><b>Save the key before you do anything else in the app.</b> Without a saved key, address and business search will not work properly.</li><li>The key enables Geoapify address and business searches. Do this once.</li><li>Open <b>Settings: Geoapify key</b> near the top of the panel and tap <b>Get a key</b> (opens geoapify.com).</li><li>Sign in with Google or email, open Projects, then your project, then API Keys.</li><li>Tap the copy icon next to the key.</li><li>Come back to the app, tap <b>Paste</b>, then <b>Save key</b>.</li></ul>
+          <p>Tap <b>Pay</b> on the map or the blue <b>Driver / pay rates</b> button beside Log to open pay settings. <b>Pay on/off</b> shows or hides the pay display on the map. Rates save on this device for the planned calculator. It does not calculate pay yet, and existing backups do not include these settings. Email or SMS company for pay info opens a draft containing questions and the values currently shown; check the recipient and contents before sending. Copy request copies the same text; if clipboard access is unavailable, select it manually. Save pay settings to keep optional company contacts on this device.</p>
+          <p>Previously saved company job prices remain in your records, but the job entry price box has been removed.</p>
+          <p>Enter the weight and item count from the company job when known, or leave them blank. Previously saved estimated weights remain marked as estimates; a tilde (~) marks them in exported logs.</p>
+          <h3>2. Add stops</h3>
+          <ul>
+            <li>Open <b>Add / Stops</b>, then tap the wide green <b>Add stops</b> button under the app title to open the address-search bar and address boxes. <b>Close window</b> returns to the map.</li>
+            <li>Use <b>+ Standalone job</b> for one unlinked stop, or add a pickup job with drop-offs. Type or paste an address in each row; you can also paste coordinates or a Google Maps link.</li>
+            <li>For a house, include its number, street and suburb. Suggestions check for an exact house position when available; tap <b>Find addresses</b> to search unsearched rows.</li>
+            <li>With a saved Geoapify key, searches cover Australia and prefer results near your GPS position, or the map centre if GPS is unavailable. Search text and the bias location are sent to Geoapify; usage counts against your key's allowance. If the key is missing or Geoapify fails, the app notifies you and uses its existing search, which tries nearby matches first. Check the address and pin: even a house-number match may not mark the entrance or unit.</li>
+            <li>After confirming an address, <b>Save address</b> asks for an optional reusable business name; leave out the job number. Search by that name or the address to find saved matches first. Selecting one adds its business name to the stop's business / job details without replacing existing details. Saved addresses stay on this device and do not sync to other drivers.</li>
+            <li>To speak an address, tap its row, then the microphone on your phone keyboard. Say the address; the row searches as you move to the next field. If your keyboard has no mic, install Gboard or turn on Google voice typing.</li>
+            <li>Tap the map to drop a pin. The new pin shows a <b>+</b> and a red <b>X</b>.</li><li>Tap the <b>+</b> pin, then <b>ADD stop</b>, to add it to your run.</li><li>Press and hold the pin, then drag it to move it. Tap the red <b>X</b> to delete it before adding.</li>
+            <li>On the map pin, tap <b>ADD stop</b> to add it directly. You can also add one address as a standalone row in the form. An existing stop's compact popup shows its stop-number editor, coloured stop-type badge, address, <b>GO</b>, <b>Arrive / Out</b> and <b>Add / Edit note</b>. Open <b>Edit / More</b> to change type, EST and other editing actions.</li>
+            <li>The <b>Add stops</b> form supports linked pickup jobs and standalone stops:</li>
+            <ul>
+              <li>Type an address in each row, or paste a whole list &mdash; one address per line fills the rows for you.</li>
+              <li>Each linked job has a <b>P</b> pickup and a <b>D</b> drop-off. <b>Add another drop off</b> adds another drop-off box to the same job, so one pickup with 4 drop-offs adds 5 stops, not 8. <b>+ Pickup job</b> starts a blank linked job. Both scroll to the new job heading. <b>+ Standalone job</b> adds a separate, unlinked stop.</li>
+              <li>To add another job from a pickup already on the map, tap its pin and <b>Add another drop off</b>. The pickup stays as one stop and the new drop-offs join its job.</li>
+              <li>The Multi form is inside Add / Stops, below the yellow weather card. The wide Add stops button under the app title jumps to it.</li>
+              <li>On each row: tap the coloured tag to change the job type (SC, EX, VIP, P, R, F, H), tap <b>P</b>/<b>D</b> for pickup or dropoff, and pick the minutes on site (5m is normal). Rest breaks and Home can be added as standalone rows.</li>
+              <li>Linked P/D roles stay fixed. Add rest breaks as standalone R rows. Enter separate optional business names and/or job numbers for pickup and drop-off; kg and item counts entered on the pickup apply to its drop-offs. Blank means unknown; zero means zero. Pickup is kept before its linked drop-offs, including after sorting.</li>
+              <li>Each row searches by itself when you move to the next row. <b>Find addresses</b> (top) searches up to two unsearched rows at once, with a short gap between requests &mdash; handy after pasting a list. A green <b>&#10003;</b> means an address is selected; an address is only picked automatically when it is an exact match. Otherwise your typing is kept and the matches are listed for you to choose from. <b>Match found (approx pin)</b> warns that its map position may be approximate. Tap <b>Other matches</b> when available to review alternatives. A red <b>&#10005;</b> means no match was found &mdash; fix the text and it searches again.</li>
+              <li>Each row has <b>Save address</b>. Choose an address first, then save it for next time without adding the job yet. Saved addresses appear as <b>Saved:</b> suggestions while typing in Multi; tap one to reuse its saved map position. Editing the address means you must choose the new match before saving again.</li>
+              <li>Tap <b>Add stops to route</b>. Each entered linked job needs a confirmed pickup and at least one confirmed drop-off; resolve any other entered addresses first. Blank quantities do not block adding.</li>
+            </ul>
+          </ul>
+          <h3>3. Set up a stop</h3>
+          <ul>
+            <li>Tap a pin or a list row to open it.</li>
+            <li>The compact popup fits between the map buttons. On smaller screens, scroll inside it to reach every action.</li>
+            <li>When pins overlap, use <b>Choose overlapping stop</b> at the top of the popup to select the correct stop by number, job and Arrived status. Delete still works after Arrive. Other jobs at the same address keep their own stops; pickups at the exact same location share a pin. Shared pins show MP2, MP3 for multiple pickups or MD2, MD3 for multiple drop-offs.</li>
+            <li>Pick Pickup (P) or Drop (D), a tag, and the time you expect to spend (EST).</li>
+            <li>Choose <b>R</b> in the stop type menu to make an addressed stop a rest break. Change it back from the same menu if needed.</li>
+            <li>Type a number in the number box to change the stop order. Stops after it are re-sorted from that location, keeping pickups before their linked drop-offs. Use <b>First</b> or <b>Make last</b> for quick moves.</li>
+            <li><b>Edit address</b> in the marker popup opens that stop in the Order list. Tap the pencil labelled <b>Edit address</b> beside its address, search and select the new address, then tap <b>Save address change</b>.</li>
+            <li>On Android, <b>Goods photo</b> in a marker popup takes a photo for that stop.</li>
+            <li>To delete a stop: tap its pin, then <b>Delete</b> beside Job Details (or under Edit / More). Or open the list and tap the red <b>&#x2715;</b> on its row. Delete acts immediately. Deleting any linked pickup or drop-off removes all active stops in that selected job; completed log entries stay, and unfinished stops are marked Cancelled. Use <b>Undo</b> if you delete by mistake.</li>
+          </ul>
+          <h3>4. Plan the run</h3>
+          <ul>
+            <li>Open <b>Add / Stops</b> and scroll down to see the current stop list. Its <b>Close window</b> button returns to the map.</li>
+            <li><b>Sort</b> orders stops into the shortest route.</li>
+            <li><b>Calculate</b> (add-up button) works out drive and stop times and the arrival time at each stop.</li>
+            <li><b>Times on/off</b> shows or hides the time labels on the pins. When Times is on, adding stops through Add / Stops also starts their estimates.</li>
+            <li><b>Time now</b> below Times on/off shows your device's current time.</li>
+            <li><b>Undo</b> reverses your last change.</li>
+          </ul>
+          <h3>5. On the road</h3>
+          <ul>
+            <li>Tap the yellow <b>GO</b> on a stop to navigate there.</li>
+            <li>Tap <b>Arrive</b> once when you get there. While it says <b>Checking GPS...</b>, wait for the location check; then tap <b>Out</b> when you leave. For pickups at the exact same location, one Arrive and Out covers all pickups present when you arrived; each job keeps its own log and drop-off.</li>
+            <li>Arrive / Out is available for every stop type, including rest breaks, fuel and Home. Use the stop list for rest breaks without an address. Tapping Arrive enables logging if it is off.</li>
+            <li><b>Call</b> and <b>SMS</b> contact the customer. SMS includes the arrival time once calculated.</li>
+            <li>The GPS button follows your position. Weather updates every 15 minutes.</li>
+          </ul>
+          <h3>6. Extras</h3>
+          <ul>
+            <li><b>Save address</b> keeps a favourite for next time.</li>
+            <li><b>Lunch Bar / Cafe</b>, <b>Mechanic</b>, <b>Cheap Tyres</b> and <b>Tow Truck</b> open Google Maps searches. Internet and location permission may be needed; search results vary, so check availability and opening hours.</li>
+            <li><b>Company &amp; Other Contacts / Emergency</b> keeps named contacts on this device, separately from pay settings and backups. Call, SMS, edit or remove a saved contact from the list. Call 000 asks for confirmation before opening your dialler for Australian police, fire or ambulance emergencies.</li>
+            <li><b>Business notes:</b> in address entry, tap <b>Confirm address</b> to reveal its saved details. On a map-marker popup, <b>Add / Edit note</b> opens that address for editing in the separate Notes window; note text is not added to the map popup. The pencil beside a stop in <b>Order list</b> does the same. Add an optional business name as the main label and access instructions such as door numbers or loading zones. The address remains the reference for that location. Notes auto-save; <b>Done</b> finishes editing. Clearing both the business name and note removes the entry. Address entry and marker popups use the same saved notes.</li>
+            <li>The <b>Notes</b> button in Add / Stops opens your saved entries. Search by business name, address or words in the note; results update as you type, or tap <b>Search</b>. Select a result, then confirm it to read or edit. The list scrolls and loads more results on demand.</li>
+            <li>Entries stay linked to their business address, so different house/unit numbers and suburbs remain separate. Use one entry per business location. The business name is the main label; the address is its reference. Open <b>Business notes and backups</b> above Save route for backup controls. The list supports more than 4,000 entries, subject to device storage. Save backups regularly: uninstalling the app or clearing its storage can delete local notes.</li>
+            <li><b>Save new notes backup</b> saves a separate <b>.cdma-notes.json</b> file to Downloads. <b>Update existing notes backup</b> asks you to choose a previous notes file and replaces its contents after confirmation; unrelated files are rejected. This needs the Android app or a supported desktop browser; other browsers can download a new copy. <b>Restore notes backup</b> offers keeping existing entries, updating matching addresses, or replacing all notes after confirmation. Back up first. The <b>Google Drive</b> link opens Drive for manual upload/download; it is not automatic syncing. Keep another copy on a USB drive. Notes may contain private access details: share backups only with trusted people. Route files do not include address notes.</li>
+            <li><b>Fuel / Expenses</b> records dated fuel receipts and other costs such as service, tyres and repairs. The quick calculator adds typed amounts and shows a GST breakdown for the selected treatment; its buttons fill an amount box without saving. Monthly and 1 July–30 June financial-year totals include only entered expenses, not necessarily deductible amounts. The tax guide uses manually entered income, GST and PAYG with logged expenses; choose a quarter, direct annual entry or four-quarter total. It is not a BAS or tax return. Keep receipts and check with your tax agent. Each list has its own total and scrolls independently. Save / Share HTML creates a readable expense report, not receipt photos or the tax guide. Records and saved tax guide entries are included in the expense backup; save it regularly, upload a copy to Google Drive manually and keep another copy on a USB drive. Drive does not sync automatically.</li>
+            <li><b>Save route</b> saves a <b>.cdma.json</b> file. On Android, choose Downloads in the save window; on desktop, your browser saves to its download folder or asks where to save. Send the file by email, Drive, USB or another private sharing method.</li>
+            <li><b>Email / Share route</b> opens the phone's share menu with the route attached. Choose your email app and send it to the desktop user. They save the attachment, open CDMA and choose <b>Open route</b>. Browsers without file sharing download the route instead: attach that file to an email manually. The app does not send email automatically.</li>
+            <li>On another phone or desktop, open CDMA and tap <b>Open route</b> to choose the file. Add it to the current stops, or start a fresh route (confirm before replacing). Imported stops can be edited normally. Save the edited route to send it back. Linked jobs, addresses, order and quantities travel with the file; logs, photos, keys and licences do not. Route files contain private address/contact details: only share with trusted people.</li>
+            <li><b>Job Details</b> beside Pickup or Dropoff on a map pin shows the job name, that stop's business name / job number, pickup address, current stop quantities and, for a drop-off, its address. A shared pickup pin shows each pickup at that exact location. If a pickup is no longer available, it is shown as not recorded.</li>
+            <li><b>Log</b> records In and Out times for each stop. A floating <b>&#8593; Top</b> button appears at the bottom right of the log and the side panel after you scroll down. When <b>Pay on</b> is switched on, a small estimated price shows next to Pickup / Dropoff in a stop's popup and in the Order list. All dates stay in one log and are grouped under weekday and date headings. The date for new log entries can be set to a future shift; actual In and Out times are unchanged, and it returns to today when it passes. Use the separate log day to view or delete past entries. Save / Share CSV or HTML includes estimated pay for all saved days. Save log + photos creates a backup with thumbnails and a snapshot of the estimates; restoring it does not change the receiving device's pay settings. Saved estimates are shown separately from estimates calculated with current settings. Imported entries are added and duplicate IDs skipped.</li>
+            <li><b>Start new day</b> in the log or beside the first draft job clears all drafts, restarts job numbering at Job 1, shows the selected day's log and turns recording on. Unfinished stops on the route, previous logs and photos stay; job names can repeat. Choose the recording date first if starting a future shift. Save / Share CSV still exports all saved days.</li>
+            <li>Use <b>All saved days</b> to see every section, <b>Selected day</b> for the separate log day chosen to view or delete, or <b>Week (Mon-Sun)</b> to see the whole week containing the chosen day, with each day's estimated pay under its heading. Opening <b>Pay log</b> only shows the log; turn recording on with the Log box. Linked jobs show their pickup and drop-offs together, including pending deliveries, optional quantities and estimated job distance. Headings label the <b>Job number</b> and pickup's <b>Business name / job number</b>; separate drop-off details appear on their own rows. In CSV, each stop's value remains in the Company job number column. Deleted unfinished stops show as Cancelled. Job distance follows that job's pickup and deliveries, not actual GPS kilometres or a pay calculation; CSV lists the job estimate once per job. Pickup and delivery quantities are separate, not added together.</li>
+            <li>On Android 8 or later, <b>Snapshot</b> saves the visible map and opens your Gallery. Find the image in Pictures/CDMA and check for private details before sharing.</li>
+            <li><b>Goods photo</b> is available on Android without opening a stop first. With a stop marker open, it attaches the picture to that stop; without one, it saves only to Gallery in Pictures/CDMA and does not attach it to a log. Tap <b>Take another photo</b> to add more to the selected stop. After you tap <b>Out</b>, small thumbnails appear beside the completed stop in the log; tap a thumbnail to open Gallery. Photos stay on this phone and are not included in route files or the CSV log.</li>
+            <li>To show stop photos on desktop, open the Log and tap <b>Save log + photos</b> on the phone. Transfer that file, then use <b>Open log backup</b> in desktop CDMA. The backup includes small thumbnails; full-size originals remain in the phone Gallery. CSV stays text-only.</li>
+            <li><b>Save / Share HTML</b> in the log creates a report of all saved days with larger photo thumbnails that opens in a desktop browser without CDMA. On Android it opens the share menu only and does not save a copy to Downloads; choose an app to send it. Email, Drive or USB may work better than messaging for large files. Reports contain private information; share only with trusted people. HTML reports cannot restore records: keep the separate backups too.</li>
+            <li><b>Clear map cache</b> above Save route removes downloaded map data. Stops, saved addresses, logs, licence and photos stay. Cleared areas need internet to download again.</li>
+            <li><b>FuelDaddy</b> and <b>FuelWatch</b> show fuel prices. <b>Map/Search</b> opens Google Maps for the first address entered in Add stops.</li>
+            <li>The Day / Night button changes the colour theme.</li>
+          </ul>
+          <h3>Tips</h3>
+          <ul>
+            <li>Your stops are saved on this device and stay after closing the app.</li>
+            <li>Text boxes have a thick blue border when empty and a green border when filled. Green means text has been entered, not that an address has been confirmed.</li>
+            <li>Allow location access so GPS and the route work.</li>
+            <li>Distances and times are estimates. Always obey road rules.</li>
+          </ul>
+        </div>
+        <div class="log-actions"><button id="help-close" type="button">Close</button></div>
+      </dialog>
+
+      <dialog id="log-dialog">
+        <h2>Job / day log</h2>
+        <div class="log-top-actions">
+          <button id="log-close-top" type="button">Close</button>
+          <button id="log-expenses" type="button">Fuel / Receipts</button>
+          <button id="log-clear-today" type="button">Clear this day's log</button>
+        </div>
+        <label><input type="checkbox" id="log-on"> Record day log (In and Out at each stop)</label>
+        <label>Date for new log entries
+          <input type="date" id="log-date">
+        </label>
+        <p class="note">Choose tomorrow before a shift if its arrivals belong in tomorrow's section. In and Out times remain actual times.</p>
+        <label>View
+          <select id="log-period">
+            <option value="all">All saved days</option>
+            <option value="selected">Selected day</option>
+            <option value="week">Week (Mon-Sun) of selected day</option>
+          </select>
+        </label>
+        <label>Log day to view or delete
+          <input type="date" id="log-view-date">
+        </label>
+        <div id="log-body"></div>
+        <div class="log-actions">
+          <button id="log-new-day" type="button">Start new day</button>
+          <button id="log-share" type="button">Save / Share CSV</button>
+          <button id="log-html" type="button">Save / Share HTML</button>
+          <button id="log-photo-backup" type="button">Save log + photos</button>
+          <button id="log-photo-open" type="button">Open log backup</button>
+          <input id="log-photo-file" type="file" accept=".cdma-log.json,.json,application/json" hidden>
+          <button id="log-del-day" type="button">Delete selected day</button>
+          <button id="log-del-all" type="button">Delete all</button>
+          <button id="log-close" type="button">Close</button>
+        </div>
+      </dialog>
+
+      <section id="batch-editor" aria-labelledby="batch-title">
+        <h2 id="batch-title">Add stops</h2>
+        <details id="batch-help">
+          <summary>Add stops instructions</summary>
+          <p class="batch-hint">Start with the P pickup and D drop-off address boxes below. Enter a separate business name and/or job number for each pickup, drop-off or standalone stop. Add another drop off adds one more drop-off box to the same job; enter its own business name and/or job number if needed. + Pickup job below the list starts a blank job. Both scroll to the new job heading. Remove job deletes an unwanted draft job, not stops already on the route. Use Standalone job for a single, unlinked stop, rest break or Home; Remove standalone removes that draft. Tap the X inside an address box, or Cancel on its row, to clear only that address without removing its job or goods details. Full page returns to the tools and weather; Close window returns to the map. Both keep your draft jobs.</p>
+          <details id="batch-bulk-help">
+            <summary>Bulk pickups at the same address</summary>
+            <p class="note">For separate jobs from the same pickup, use <b>Add another drop off</b> to add more drop-offs to the same pickup. Each drop-off has its own business name and/or job number; weight and item count are entered once on the pickup.</p>
+          </details>
+          <p class="note">Business notes stays collapsed under each matched address. Tap it to view or edit notes, then collapse it to make room for more stops. Find addresses and the Standalone job shortcut stay at the top while you scroll through address rows. A blue Searching indicator shows when an address lookup is running.</p>
+        </details>
+        <div class="log-actions" id="batch-search-actions">
+          <button id="btn-map-search" type="button" aria-label="Map/Search">Map<br>Search</button>
+          <button id="batch-close" type="button" aria-label="Close window">Close<br>window</button>
+          <button id="batch-full-page" type="button">Full page</button>
+          <button id="batch-find" type="button" class="next">Find addresses</button>
+          <button id="batch-order-list" type="button">Order list</button>
+          <button id="batch-add-row-top" type="button">+ Standalone job</button>
+        </div>
+        <div id="batch-rows"></div>
+        <div class="log-actions">
+          <button id="batch-add-job" type="button">+ Pickup job</button>
+          <button id="batch-add-row" type="button">+ Standalone job</button>
+        </div>
+        <p class="note">Estimated distance is added to your log when Log is on.</p>
+        <div class="log-actions">
+          <button id="batch-commit" type="button" class="next" hidden>Add stops to route</button>
+        </div>
+      </section>
+      <dialog id="wx-dialog">
+        <button id="wx-close" type="button" aria-label="Close">X</button>
+        <div id="wx-big"></div>
+        <button id="wx-refresh" type="button">Refresh weather</button>
+      </dialog>
+
+      <div class="cols">
+        <div class="col-left" id="address-edit-panel" hidden>
+          <h2>Edit address</h2>
+          <p>Search for the new address, select a result, then save the change.</p>
+          <p id="search-note">Address only, not business name</p>
+          <form id="search-form" autocomplete="off">
+            <span class="step">1</span>
+            <input id="q" type="search" placeholder="Add address in search bar" enterkeyhint="search" aria-label="Address">
+            <button type="submit">Search</button>
+            <button id="btn-gmaps" type="button" aria-label="Find on Google Maps, then paste the link or address back here">Maps</button>
+            <button id="btn-save-addr" type="button">Save</button>
+          </form>
+          <ul id="results"></ul>
+          <div id="selected" aria-live="polite">Search an address, or tap the map to drop a pin.</div>
+          <div id="selected-notes"></div>
+          <div id="single-goods"></div>
+
+          <div class="inline">
+            <span class="step">2</span>
+            <label>EST (min on site)
+              <select id="est">
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="60">1 hour</option>
+                <option value="120">2 hours</option>
+              </select>
+            </label>
+          </div>
+          <div class="inline">
+            <span class="step">3</span>
+            <div id="kind" role="group" aria-label="Pickup or dropoff">
+              <button type="button" data-kind="P">Pickup</button>
+              <button type="button" data-kind="D">Dropoff</button>
+            </div>
+          </div>
+          <div class="inline" id="single-job-wrap">
+            <label>Job number (optional)
+              <input id="single-job-number" type="text" maxlength="60" autocomplete="off" placeholder="Same number links pickup and drop-offs">
+            </label>
+          </div>
+          <div class="inline">
+            <span class="step">4</span>
+            <b class="step-label">Select job type</b>
+          </div>
+          <div id="tags" role="group" aria-label="Stop type">
+            <button type="button" data-tag="SC">SC</button>
+            <button type="button" data-tag="EX">EX</button>
+            <button type="button" data-tag="VIP">VIP</button>
+            <button type="button" data-tag="P">P</button>
+            <button type="button" data-tag="R">R</button>
+            <button type="button" data-tag="F">F</button>
+            <button type="button" data-tag="H">H</button>
+          </div>
+          <ul id="tag-legend">
+            <li><b>SC</b> Standard</li>
+            <li><b>EX</b> Express</li>
+            <li><b>VIP</b> Very Important</li>
+            <li><b>P</b> Priority</li>
+            <li><b>R</b> Rest break, address optional</li>
+            <li><b>F</b> Fuel Stop</li>
+            <li><b>H</b> Home</li>
+          </ul>
+
+          <div class="inline" id="edit-save-row">
+            <span class="step">5</span>
+            <button id="btn-add" type="button">ADD</button>
+            <button id="cancel-address-edit" type="button">Cancel edit</button>
+          </div>
+          <div class="inline" id="step6">
+            <span class="step">6</span>
+            <button id="btn-calc" type="button">Calculate</button>
+            <button id="btn-gps" type="button">My GPS</button>
+          </div>
+          <p class="note">Arrival times are estimates at about 40 km/h. They do not include live traffic.</p>
+        </div>
+
+        <div class="col-right">
+          <div id="order-list-toolbar">
+            <b>Order list</b>
+            <div id="order-list-toolbar-actions">
+              <button id="order-list-close" type="button">Close window</button>
+              <ul id="order-list-tag-legend" aria-label="Stop type key">
+                <li><b>SC</b> Standard</li>
+                <li><b>EX</b> Express</li>
+                <li><b>VIP</b> Very Important</li>
+                <li><b>P</b> Priority</li>
+                <li><b>F</b> Fuel Stop</li>
+                <li><b>H</b> Home</li>
+                <li><b>R</b> Rest Break</li>
+              </ul>
+            </div>
+          </div>
+          <div id="summary" aria-live="polite"></div>
+          <ol id="list"></ol>
+          <button id="btn-clear" type="button">Delete all stops</button>
+        </div>
+      </div>
+      <div class="inline">
+      </div>
+    </section>
+  </div>
+
+  <dialog id="job-details-dialog" aria-labelledby="job-details-title">
+    <h2 id="job-details-title" tabindex="-1" autofocus>Job Details</h2>
+    <dl id="job-details-body"></dl>
+    <button id="job-details-close" type="button">Close</button>
+  </dialog>
+
+  <dialog id="expense-dialog">
+    <h2>Fuel / Expenses</h2>
+    <p id="expense-status" class="note" role="status"></p>
+    <button id="expense-help" type="button">Fuel / Expenses instructions</button>
+    <section class="expense-section">
+      <h3>Fuel receipts <span id="fuel-total">A$0.00</span></h3>
+      <form id="fuel-expense-form">
+        <div class="expense-fields">
+          <label>Date <input id="fuel-date" type="date" required></label>
+          <label>Station / merchant <input id="fuel-station" type="text" maxlength="120"></label>
+          <label>Litres <input id="fuel-litres" type="number" min="0.001" step="0.001" inputmode="decimal"></label>
+          <label>Amount (A$) <input id="fuel-amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <label class="expense-wide">Receipt details / notes <input id="fuel-notes" type="text" maxlength="500"></label>
+        </div>
+        <button id="fuel-expense-add" type="submit">Add fuel receipt</button>
+      </form>
+      <div class="expense-list-scroll"><ul id="fuel-list" class="expense-list"></ul></div>
+    </section>
+    <section class="expense-section">
+      <h3>Other expenses <span id="other-total">A$0.00</span></h3>
+      <form id="other-expense-form">
+        <div class="expense-fields">
+          <label>Date <input id="other-date" type="date" required></label>
+          <label>Type
+            <select id="other-category">
+              <option value="service">Oil / service</option>
+              <option value="tyres">Tyres</option>
+              <option value="repairs">Repairs</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>Description <input id="other-description" type="text" maxlength="200" required></label>
+          <label>Amount (A$) <input id="other-amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+          <label class="expense-wide">Notes <input id="other-notes" type="text" maxlength="500"></label>
+        </div>
+        <button id="other-expense-add" type="submit">Add other expense</button>
+      </form>
+      <div class="expense-list-scroll"><ul id="other-list" class="expense-list"></ul></div>
+    </section>
+    <section class="expense-section" aria-labelledby="expense-calc-title">
+      <h3 id="expense-calc-title">Quick receipt &amp; GST calculator</h3>
+      <div class="expense-fields">
+        <label>Receipt amounts (A$), separated by +
+          <input id="expense-calc-input" type="text" maxlength="1000" placeholder="e.g. 85.50 + 42.00 (fuel or parts receipts)" autocomplete="off">
+        </label>
+        <label>GST option
+          <select id="expense-calc-mode">
+            <option value="inclusive">Amounts include GST</option>
+            <option value="exclusive">Add 10% GST</option>
+            <option value="none">No GST</option>
+          </select>
+        </label>
+      </div>
+      <p class="note">For expense receipts, not delivery jobs or pay. Apply the selected GST option only to amounts with the same GST treatment. Check receipts; this is not tax advice.</p>
+      <p id="expense-calc-result" role="status">Enter amounts to calculate.</p>
+      <div class="log-actions">
+        <button id="expense-calc-fuel" type="button" disabled>Use total for fuel</button>
+        <button id="expense-calc-other" type="button" disabled>Use total for other expense</button>
+      </div>
+      <p class="note">Using a total fills the amount box; it does not save a receipt.</p>
+    </section>
+    <section class="expense-section" aria-labelledby="expense-summary-title">
+      <h3 id="expense-summary-title">Recorded expense totals</h3>
+      <label>Show month and financial year containing
+        <input id="expense-summary-date" type="date">
+      </label>
+      <p id="expense-summary-periods" role="status"></p>
+      <p class="note">Only entered expenses are included. Keep official receipts and check deductible amounts with your tax agent.</p>
+    </section>
+    <details class="expense-section" id="tax-guide">
+      <summary><b>Expenses &amp; Tax Reserve (Guide)</b></summary>
+      <p class="note">Quarterly or annual guide only, not a BAS or tax return. Income and GST are entered manually; live pay is not connected.</p>
+      <div class="expense-fields">
+        <label>Financial year starting 1 July
+          <input id="tax-year" type="number" min="1900" max="9998" step="1" inputmode="numeric">
+        </label>
+        <label>Period
+          <select id="tax-period">
+            <option value="Q1">Quarter 1: Jul–Sep</option>
+            <option value="Q2">Quarter 2: Oct–Dec</option>
+            <option value="Q3">Quarter 3: Jan–Mar</option>
+            <option value="Q4">Quarter 4: Apr–Jun</option>
+            <option value="annual">Annual: enter directly</option>
+            <option value="quarters">Annual: total saved quarters</option>
+          </select>
+        </label>
+      </div>
+      <form id="tax-guide-form">
+        <div class="expense-fields">
+          <label>Tax reserve (%)
+            <input id="tax-rate" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+          </label>
+        </div>
+        <div id="tax-entry-fields">
+          <h3>GST and income for this period</h3>
+          <div class="expense-fields">
+            <label>GST registered during this period?
+              <select id="tax-registered">
+                <option value="">Choose</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </label>
+            <label>Gross business income (A$)
+              <input id="tax-income" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>GST collected on that income (A$)
+              <input id="tax-collected" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Eligible GST credits from logged expenses (A$)
+              <input id="tax-credits" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>ATO PAYG instalments paid for this period (A$)
+              <input id="tax-paid" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Company deductions not in logged expenses (A$)
+              <input id="tax-deductions" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+          </div>
+          <div class="expense-fields">
+            <label>Payslip / remittance total received (A$)
+              <input id="tax-week-amount" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <button id="tax-week-add" type="button">Add this week to gross income</button>
+          </div>
+          <p class="note">Type the real total from each weekly payslip or remittance, then tap Add. It adds to the income box above; check it, then Save tax guide. Use gross income before tax, not net payout.</p>
+          <p class="note">Enter 0 when an amount is known to be zero. Use gross business income, not net payout, and match income, GST and expenses to the same period and accounting basis. Enter company deductions excluding GST if registered, otherwise the full amount; don't enter deductions already logged as expenses. GST credits must relate to expenses recorded in that period. Check eligibility and business-use portions with your tax agent.</p>
+        </div>
+        <h3>Accountant report details</h3>
+        <div class="expense-fields">
+          <label>Driver name (optional)<input id="tax-driver-name" type="text" maxlength="120"></label>
+          <label>ABN (optional)<input id="tax-abn" type="text" maxlength="30"></label>
+          <label>Accountant email (optional)<input id="tax-accountant-email" type="email" maxlength="254"></label>
+        </div>
+        <button id="tax-save" type="submit">Save tax guide</button>
+      </form>
+      <p id="tax-guide-status" class="note" role="status"></p>
+      <h3>GST (guide)</h3>
+      <p id="tax-gst-result" class="tax-guide-result"></p>
+      <h3>Income tax reserve (guide)</h3>
+      <p id="tax-income-result" class="tax-guide-result"></p>
+      <div class="log-actions">
+        <button id="tax-report" type="button">Email / share accountant report</button>
+        <button id="tax-csv" type="button">Save / share CSV</button>
+        <button id="tax-copy-email" type="button">Copy accountant email</button>
+      </div>
+      <p class="note">Save the guide before sharing. Choose your email app in the share sheet and paste the copied address. The HTML report can be opened in a browser to print or save as PDF; the app does not attach a PDF. CSV is a general list, not a guaranteed accounting-software import.</p>
+      <p class="note">The profit guide assumes all logged expenses are deductible. The tax reserve shown is based on profit before company deductions, even when they are entered. For GST-registered periods it subtracts entered GST collected and removes entered credits from expense costs; otherwise it uses full costs. Check receipts, GST treatment, business use and other income with your tax agent. PAYG paid is not subtracted from profit; the reserve is not your actual tax or BAS liability. Annual totals from quarters require all four saved entries.</p>
+      <p class="note">Tax guide entries are saved in the expense backup, not the HTML report. Older app versions cannot restore backups containing tax guide entries. Restoring an older expense backup replaces these entries too.</p>
+    </details>
+    <p class="expense-grand-total">Total recorded expenses: <strong id="expense-grand-total">A$0.00</strong></p>
+    <div class="log-actions">
+      <button id="expense-backup" type="button">Save expense backup</button>
+      <button id="expense-html" type="button">Save / Share HTML</button>
+      <button id="expense-restore" type="button">Restore backup</button>
+      <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener">Google Drive</a>
+      <input id="expense-file" type="file" accept=".json,application/json" hidden>
+      <button id="expense-close" type="button">Close</button>
+    </div>
+    <p class="note">Records save on this device. On Android, choose Downloads in the save window; on desktop, the backup downloads. Upload it to Google Drive manually and keep another copy on a USB drive. Drive does not sync automatically. This ledger stores receipt details, not receipt photos.</p>
+  </dialog>
+
+  <dialog id="feature-help-dialog" aria-labelledby="feature-help-title">
+    <h2 id="feature-help-title" tabindex="-1"></h2>
+    <div id="feature-help-body">
+      <div id="feature-help-pay" hidden>
+        <ol>
+          <li>Open <b>Settings: Driver &amp; pay rates</b>. Choose a pay mode and enter any rates, fuel surcharge and weekly deductions you know. Leave unknown fields blank.</li>
+          <li>Enter the company email or mobile if you wish. Tap <b>Email</b>, <b>SMS</b> or <b>Copy request</b> to use the prepared questions; review the message before sending.</li>
+          <li>Tap <b>Save pay settings</b> to keep the entries on this device. These settings are not included in the expense backup.</li>
+          <li>Use <b>Close driver / pay rates</b> at the bottom to close the section. Closing does not save changes automatically.</li>
+        </ol>
+        <p>The map's per-job estimate uses the saved temporary base and service percentages. Completed means jobs with an Out; Day total includes planned jobs too. Choose a pay code for each job or standalone work stop. Linked pickup and drop-offs count once; fuel, rest and Home do not count. If a total needs review, check missing pay codes and percentages and review automatic Out entries in the Log. Cancelled or older jobs may also need review. The estimate excludes GST adjustments, surcharge, bonuses and deductions, and may change when settings change. It is not confirmed pay. Confirm rates with your company.</p>
+      </div>
+      <div id="feature-help-expenses" hidden>
+        <ol>
+          <li>Enter fuel and other out-of-pocket receipts here, not delivery jobs or pay. Choose the date, amount and details, then tap <b>Add</b>.</li>
+          <li>To add receipt amounts, use the quick calculator with <b>+</b> and choose the matching GST option. Its buttons fill an amount box; check the details and save the receipt.</li>
+          <li>Open <b>Expenses &amp; Tax Reserve</b>, choose a quarter or financial year, enter income, GST and other known figures manually, then save. Tax figures are a guide only.</li>
+          <li>Enter and save your accountant's email, then use <b>Copy accountant email</b> and <b>Email / share accountant report</b>. Choose your email app and paste the address. Open the HTML report in a browser to print or save as PDF.</li>
+          <li>Keep original receipts and use <b>Save expense backup</b> regularly. The backup includes saved tax-guide entries; the report cannot restore them.</li>
+        </ol>
+      </div>
+    </div>
+    <button id="feature-help-close" type="button">Close instructions</button>
+  </dialog>
+
+  <dialog id="notes-library-dialog">
+    <h2>Business notes</h2>
+    <label for="notes-library-search">Find by business, address or keyword</label>
+    <div class="notes-library-search-row">
+      <input id="notes-library-search" type="search" placeholder="Search business, address or note keywords" autocomplete="off">
+      <button id="notes-library-search-button" type="button">Search</button>
+    </div>
+    <p class="note">Business names appear first; the business address is the reference. Select an entry, then tap Confirm address to read it, or tap its pencil to edit directly. The list scrolls on the right. To add a new entry, use address entry or a map marker.</p>
+    <p id="notes-library-address"></p>
+    <div id="notes-library-detail"></div>
+    <div id="notes-library-list"></div>
+    <button id="notes-library-more" type="button" hidden>Show more addresses</button>
+    <div class="log-actions">
+      <button id="notes-library-backup" type="button">Save notes backup</button>
+      <button id="notes-library-update" type="button">Update existing backup</button>
+      <button id="notes-library-settings" type="button">Backup / restore options</button>
+      <button id="notes-library-close" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <div id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">Your 14-day free trial has ended</h2>
+      <p>Unlock Calculate for A$19.95 (one-off, lifetime).</p>
+      <button id="modal-buy" type="button">Buy licence</button>
+      <label>Licence key
+        <input id="license-key" type="text" placeholder=" " autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <button id="modal-activate" type="button">Activate</button>
+      <p id="modal-msg" aria-live="polite"></p>
+      <button id="modal-close" type="button" class="link">Close</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="vendor/leaflet-maplibre-gl.js"></script>
+  <script src="route-logic.js"></script>
+  <script src="address-notes.js"></script>
+  <script src="expense-ledger.js"></script>
+  <script src="log-backup.js"></script>
+  <script src="html-report.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
