@@ -269,8 +269,8 @@
   /* ---------- driver and pay settings ---------- */
   (function paySettings() {
     var key = 'crm.paySettings.v1';
-    var rateDefaults = { 'rate-percent-SC': '100', 'rate-percent-SH': '113', 'rate-percent-EX': '', 'rate-percent-EC': '125',
-      'rate-percent-ESW': '125', 'rate-percent-EH': '141',       'rate-percent-VC': '175', 'rate-percent-E1V': '175',
+    var rateDefaults = { 'rate-percent-SC': '100', 'rate-percent-SH': '135.14', 'rate-percent-EX': '', 'rate-percent-EC': '124.92',
+      'rate-percent-ESW': '129.28', 'rate-percent-EH': '168.92', 'rate-percent-VC': '175.08', 'rate-percent-E1V': '328.38',
             'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76',
             'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92' };
     var addedFields = Object.keys(rateDefaults).concat(['estimate-base', 'base-gst', 'detention-gst', 'deduction-admin',
@@ -662,7 +662,7 @@
       courier: {
         note: 'For subcontractors at courier companies or local fleets. You pay your own fuel.',
         v: { mode: 'job', base: '15.00', 'estimate-base': '15.00', 'base-gst': 'exclusive', 'contractor-share': '70', 'heavy-type': 'flat', heavy: '10.00', distance: '1.10', 'surcharge-type': 'percent', surcharge: '13.5', 'cap-gst': '', gst: 'yes', 'fuel-price': '2.08', 'fuel-use': '10.5',
-          'rate-percent-SC': '100', 'rate-percent-SH': '113', 'rate-percent-EX': '115', 'rate-percent-EC': '125', 'rate-percent-ESW': '125', 'rate-percent-EH': '141', 'rate-percent-VC': '175', 'rate-percent-E1V': '175',
+          'rate-percent-SC': '100', 'rate-percent-SH': '135.14', 'rate-percent-EX': '115', 'rate-percent-EC': '124.92', 'rate-percent-ESW': '129.28', 'rate-percent-EH': '168.92', 'rate-percent-VC': '175.08', 'rate-percent-E1V': '328.38',
                     'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76', 'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92',
           'detention-gst': 'exclusive', 'deduction-admin': '35.00', 'deduction-insurance': '45.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive' }
       },
@@ -713,7 +713,7 @@
         var key = field.id.slice(4);
         field.value = Object.prototype.hasOwnProperty.call(preset.v, key) ? preset.v[key] : '';
       });
-      var defaultPercents = { SC: '100', SH: '113', EX: '115', EC: '125', ESW: '125', EH: '141', VC: '175', E1V: '175', SHT: '136.64', SHV: '135.14', S1T: '292.79', S1V: '262.76', EHT: '170.72', EHV: '168.92', E1T: '365.92' };
+      var defaultPercents = { SC: '100', SH: '135.14', EX: '115', EC: '124.92', ESW: '129.28', EH: '168.92', VC: '175.08', E1V: '328.38', SHT: '136.64', SHV: '135.14', S1T: '292.79', S1V: '262.76', EHT: '170.72', EHV: '168.92', E1T: '365.92' };
       Object.keys(defaultPercents).forEach(function (code) {
         var box = $('pay-rate-percent-' + code);
         if (box.value === '') box.value = defaultPercents[code];
