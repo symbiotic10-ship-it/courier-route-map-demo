@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? 'crm.demo4.' + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? 'crm.demo5.' + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
@@ -78,11 +78,11 @@
     } catch (e) { /* ignore corrupt data */ }
     if (DEMO !== undefined && !base.stops.length && !localStorage.getItem(STORE_KEY)) {
       // Land points from Osborne Park south to Mandurah.
-      var pts = [['Osborne Park', -31.899, 115.810], ['Innaloo', -31.892, 115.795], ['Wembley', -31.935, 115.800], ['Leederville', -31.935, 115.841], ['Subiaco', -31.949, 115.826], ['Morley', -31.890, 115.900], ['Maylands', -31.930, 115.900], ['Belmont', -31.953, 115.933], ['Victoria Park', -31.976, 115.896], ['Nedlands', -31.982, 115.806], ['Claremont', -31.980, 115.780], ['Booragoon', -32.036, 115.834], ['Willetton', -32.057, 115.884], ['Cannington', -32.017, 115.936], ['Thornlie', -32.060, 115.960], ['Fremantle', -32.056, 115.748], ['Spearwood', -32.100, 115.770], ['Bibra Lake', -32.093, 115.826], ['Jandakot', -32.100, 115.870], ['Canning Vale', -32.067, 115.915], ['Armadale', -32.153, 116.015], ['Success', -32.145, 115.852], ['Kwinana', -32.240, 115.800], ['Rockingham', -32.277, 115.730], ['Baldivis', -32.340, 115.790], ['Warnbro', -32.340, 115.770], ['Karnup', -32.400, 115.800], ['Lakelands', -32.490, 115.770], ['Greenfields', -32.520, 115.760], ['Mandurah', -32.530, 115.745]];
+      var pts = [['Osborne Park', -31.899, 115.810], ['Innaloo', -31.892, 115.795], ['Wembley', -31.935, 115.800], ['Leederville', -31.935, 115.841], ['Subiaco', -31.949, 115.826], ['Nedlands', -31.982, 115.806], ['Claremont', -31.980, 115.780], ['Cottesloe', -31.999, 115.760], ['Applecross', -32.015, 115.840], ['Booragoon', -32.036, 115.834], ['Fremantle', -32.056, 115.748], ['Willetton', -32.057, 115.884], ['Bibra Lake', -32.093, 115.826], ['Spearwood', -32.100, 115.770], ['Jandakot', -32.100, 115.870], ['Success', -32.145, 115.852], ['Hamilton Hill', -32.080, 115.780], ['Kwinana', -32.240, 115.800], ['Medina', -32.225, 115.805], ['Rockingham', -32.277, 115.730], ['Baldivis', -32.340, 115.790], ['Warnbro', -32.340, 115.770], ['Secret Harbour', -32.405, 115.760], ['Karnup', -32.400, 115.800], ['Singleton', -32.450, 115.760], ['Lakelands', -32.490, 115.770], ['Greenfields', -32.520, 115.760], ['Halls Head', -32.520, 115.700], ['Mandurah', -32.530, 115.745], ['Dawesville', -32.600, 115.740]]; pts.sort(function (a, b) { return b[1] - a[1]; });
       for (var i = 0; i < Math.min(+DEMO, 60); i++) {
         var job = Math.floor(i / 2);
         var isPickup = i % 2 === 0;
-        var pt = isPickup ? pts[job % pts.length] : pts[(job * 7 + 11) % pts.length];
+        var pt = isPickup ? pts[job * 2] : pts[Math.min(pts.length - 1, job * 2 + 2 + job % 3)];
         var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
         base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[job % codes.length], jobId: 'demojob' + job, jobName: 'Job ' + (job + 1), kind: isPickup ? 'P' : 'D', label: (isPickup ? 'Pickup ' : 'Drop-off ') + (job + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1 });
       }
