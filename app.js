@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? 'crm.demo2.' + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? 'crm.demo3.' + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
@@ -81,7 +81,8 @@
       var pts = [['Osborne Park', -31.899, 115.810], ['Innaloo', -31.892, 115.795], ['Wembley', -31.935, 115.800], ['Leederville', -31.935, 115.841], ['Subiaco', -31.949, 115.826], ['Morley', -31.890, 115.900], ['Maylands', -31.930, 115.900], ['Belmont', -31.953, 115.933], ['Victoria Park', -31.976, 115.896], ['Nedlands', -31.982, 115.806], ['Claremont', -31.980, 115.780], ['Booragoon', -32.036, 115.834], ['Willetton', -32.057, 115.884], ['Cannington', -32.017, 115.936], ['Thornlie', -32.060, 115.960], ['Fremantle', -32.056, 115.748], ['Spearwood', -32.100, 115.770], ['Bibra Lake', -32.093, 115.826], ['Jandakot', -32.100, 115.870], ['Canning Vale', -32.067, 115.915], ['Armadale', -32.153, 116.015], ['Success', -32.145, 115.852], ['Kwinana', -32.240, 115.800], ['Rockingham', -32.277, 115.730], ['Baldivis', -32.340, 115.790], ['Warnbro', -32.340, 115.770], ['Karnup', -32.400, 115.800], ['Lakelands', -32.490, 115.770], ['Greenfields', -32.520, 115.760], ['Mandurah', -32.530, 115.745]];
       for (var i = 0; i < Math.min(+DEMO, 60); i++) {
         var pt = pts[i % pts.length];
-        base.stops.push({ id: 'demo' + i, tag: 'SC', label: 'Sample stop ' + (i + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1, kind: 'D' });
+        var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
+        base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[i % codes.length], label: 'Sample stop ' + (i + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1, kind: 'D' });
       }
       base.nextNum = base.stops.length + 1;
     }
@@ -269,7 +270,9 @@
   (function paySettings() {
     var key = 'crm.paySettings.v1';
     var rateDefaults = { 'rate-percent-SC': '100', 'rate-percent-SH': '113', 'rate-percent-EX': '', 'rate-percent-EC': '125',
-      'rate-percent-ESW': '125', 'rate-percent-EH': '141', 'rate-percent-VC': '175', 'rate-percent-E1V': '175' };
+      'rate-percent-ESW': '125', 'rate-percent-EH': '141',       'rate-percent-VC': '175', 'rate-percent-E1V': '175',
+            'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76',
+            'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92' };
     var addedFields = Object.keys(rateDefaults).concat(['estimate-base', 'base-gst', 'detention-gst', 'deduction-admin',
       'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst']);
     var fields = ['mode', 'base', 'contractor-share', 'heavy-type', 'heavy', 'distance', 'surcharge-type', 'surcharge', 'weekly-cap', 'cap-gst', 'gst', 'fuel-price', 'fuel-use', 'company-email', 'company-phone'].concat(addedFields);
@@ -660,6 +663,7 @@
         note: 'For subcontractors at courier companies or local fleets. You pay your own fuel.',
         v: { mode: 'job', base: '15.00', 'estimate-base': '15.00', 'base-gst': 'exclusive', 'contractor-share': '70', 'heavy-type': 'flat', heavy: '10.00', distance: '1.10', 'surcharge-type': 'percent', surcharge: '13.5', 'cap-gst': '', gst: 'yes', 'fuel-price': '2.08', 'fuel-use': '10.5',
           'rate-percent-SC': '100', 'rate-percent-SH': '113', 'rate-percent-EX': '115', 'rate-percent-EC': '125', 'rate-percent-ESW': '125', 'rate-percent-EH': '141', 'rate-percent-VC': '175', 'rate-percent-E1V': '175',
+                    'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76', 'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92',
           'detention-gst': 'exclusive', 'deduction-admin': '35.00', 'deduction-insurance': '45.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive' }
       },
       parcel: {
@@ -709,7 +713,7 @@
         var key = field.id.slice(4);
         field.value = Object.prototype.hasOwnProperty.call(preset.v, key) ? preset.v[key] : '';
       });
-      var defaultPercents = { SC: '100', SH: '113', EX: '115', EC: '125', ESW: '125', EH: '141', VC: '175', E1V: '175' };
+      var defaultPercents = { SC: '100', SH: '113', EX: '115', EC: '125', ESW: '125', EH: '141', VC: '175', E1V: '175', SHT: '136.64', SHV: '135.14', S1T: '292.79', S1V: '262.76', EHT: '170.72', EHV: '168.92', E1T: '365.92' };
       Object.keys(defaultPercents).forEach(function (code) {
         var box = $('pay-rate-percent-' + code);
         if (box.value === '') box.value = defaultPercents[code];
@@ -772,7 +776,7 @@
         var value = $('pay-' + name).value;
         return labels[name] + ': ' + (descriptions[name] ? descriptions[name][value] : value);
       });
-      var codeNames = { SC: 'SC (standard)', SH: 'SH', EX: 'EX (express)', EC: 'EC', ESW: 'ESW', EH: 'EH', VC: 'VC (VIP)', E1V: 'E1V' };
+      var codeNames = { SC: 'SC (standard)', SH: 'SH', EX: 'EX (express)', EC: 'EC', ESW: 'ESW', EH: 'EH', VC: 'VC (VIP)', E1V: 'E1V', SHT: 'SHT', SHV: 'SHV', S1T: 'S1T', S1V: 'S1V', EHT: 'EHT', EHV: 'EHV', E1T: 'E1T' };
       var codeLines = Object.keys(codeNames).filter(function (code) { return $('pay-rate-percent-' + code).value !== ''; }).map(function (code) {
         return codeNames[code] + ': ' + $('pay-rate-percent-' + code).value + '% of base';
       });

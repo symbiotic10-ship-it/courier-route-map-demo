@@ -6,7 +6,7 @@
 
   var RANK = { P: 1, VIP: 2, EX: 3, SC: 4, F: 4 };
   var ROAD_FACTOR = 1.3;
-  var PAY_CODES = ['SC', 'SH', 'EX', 'EC', 'ESW', 'EH', 'VC', 'E1V'];
+  var PAY_CODES = ['SC', 'SH', 'EX', 'EC', 'ESW', 'EH', 'VC', 'E1V', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T'];
 
   function hasCoords(s) {
     return s.lat != null && s.lon != null;
