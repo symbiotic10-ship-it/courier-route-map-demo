@@ -2253,6 +2253,13 @@
     arr.className = 'next';
     arr.textContent = openEntryFor(s.id) ? 'Out' : 'Arrive';
     arr.addEventListener('click', function () { stampStop(s, arr); });
+    if (s.tag !== 'R') {
+      var editAddress = document.createElement('button');
+      editAddress.type = 'button';
+      editAddress.textContent = 'Edit address';
+      editAddress.addEventListener('click', function () { startEdit(s); });
+      acts.appendChild(editAddress);
+    }
     if (s.tag !== 'R' && CAN_PHONE) {
       [['Call', 'tel:'], ['SMS', 'sms:']].forEach(function (p) {
         var b = document.createElement('button');
