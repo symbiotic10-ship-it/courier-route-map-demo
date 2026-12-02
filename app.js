@@ -32,7 +32,8 @@
   var tag = 'SC';
   var kind = 'P';
   var pending = null;
-  var gps = null;
+  var gps = state.demoStart || null;
+  var gpsRequestSeq = 0;
   var lastRequest = 0;
   var markers = L.layerGroup();
   var routeLine = null;
@@ -74,6 +75,30 @@
         base.nextJobNum = saved.nextJobNum || 1;
         base.calculated = !!saved.calculated;
         base.speed = saved.speed || 40;
+        if (DEMO !== undefined && saved.demoStart &&
+            typeof saved.demoStart.lat === 'number' && isFinite(saved.demoStart.lat) && Math.abs(saved.demoStart.lat) <= 90 &&
+            typeof saved.demoStart.lon === 'number' && isFinite(saved.demoStart.lon) && Math.abs(saved.demoStart.lon) <= 180) {
+          base.demoStart = { lat: saved.demoStart.lat, lon: saved.demoStart.lon };
+        }
+        if (DEMO !== undefined) {
+          var correctedDemoStops = false;
+          base.stops.forEach(function (stop) {
+            if ((stop.id === 'demo27' && stop.label === 'Drop-off 14, Dawesville WA' ||
+                 stop.id === 'demo29' && stop.label === 'Drop-off 15, Dawesville WA') &&
+                stop.lat === -32.600 && stop.lon === 115.740) {
+              stop.lat = -32.63433;
+              stop.lon = 115.63798;
+              correctedDemoStops = true;
+            }
+          });
+          if (correctedDemoStops) {
+            try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); }
+            catch (error) {
+              console.error('Could not save corrected demo locations:', error);
+              setTimeout(function () { toast('Could not save the corrected demo locations. Check device storage.'); }, 0);
+            }
+          }
+        }
       }
     } catch (e) { /* ignore corrupt data */ }
     if (DEMO !== undefined && !base.stops.length && !localStorage.getItem(STORE_KEY)) {
@@ -83,6 +108,7 @@
         var job = Math.floor(i / 2);
         var isPickup = i % 2 === 0;
         var pt = isPickup ? pts[job * 2] : pts[Math.min(pts.length - 1, job * 2 + 2 + job % 3)];
+        if (pt[0] === 'Dawesville') pt = ['Dawesville', -32.63433, 115.63798];
         var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
         base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[job % codes.length], jobId: 'demojob' + job, jobName: 'Job ' + (job + 1), kind: isPickup ? 'P' : 'D', label: (isPickup ? 'Pickup ' : 'Drop-off ') + (job + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1 });
       }
@@ -2473,6 +2499,20 @@
       add.className = 'next';
       add.textContent = 'ADD stop';
       add.addEventListener('click', function () { map.closePopup(); addStop(); });
+      if (DEMO !== undefined) {
+        var setStart = document.createElement('button');
+        setStart.type = 'button';
+        setStart.className = 'next';
+        setStart.textContent = 'Set driver location';
+        setStart.addEventListener('click', function () {
+          if (!pending) { toast('Drop a pin first.'); return; }
+          var point = { lat: pending.lat, lon: pending.lon };
+          map.closePopup();
+          clearPending();
+          setDemoStart(point.lat, point.lon);
+        });
+        row.appendChild(setStart);
+      }
       var cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.textContent = 'Cancel';
@@ -4254,10 +4294,46 @@
     if (keep) reopenPopup(id);
   }
 
-  function getGps() {
+  function showDemoStartMarker() {
+    if (!state.demoStart) return;
+    if (gpsMarker) map.removeLayer(gpsMarker);
+    gpsMarker = L.marker([gps.lat, gps.lon], {
+      icon: L.divIcon({ className: 'demo-start-marker', html: '<span>START</span>', iconSize: [44, 44], iconAnchor: [22, 22] }),
+      draggable: true,
+      title: 'Test driver start: drag to move'
+    }).addTo(map);
+    gpsMarker.on('dragend', function () {
+      var point = gpsMarker.getLatLng();
+      setDemoStart(+point.lat.toFixed(6), +point.lng.toFixed(6));
+    });
+  }
+
+  function setDemoStart(lat, lon) {
+    gpsRequestSeq++;
+    state.demoStart = { lat: lat, lon: lon };
+    gps = state.demoStart;
+    followAuto = false;
+    clearTimeout(resumeTimer);
+    setFollow(false);
+    showDemoStartMarker();
+    if (state.stops.some(RL.hasCoords)) state.calculated = true;
+    save();
+    renderAll();
+    toast('Test driver start set. Drag START to move it; tap GPS to use your actual location.');
+  }
+
+  function getGps(useActual) {
+    if (DEMO !== undefined && state.demoStart && !useActual) return Promise.resolve(state.demoStart);
+    var requestSeq = gpsRequestSeq;
     return new Promise(function (resolve) {
       if (!navigator.geolocation) { resolve(null); return; }
       navigator.geolocation.getCurrentPosition(function (p) {
+        if (requestSeq !== gpsRequestSeq) { resolve(null); return; }
+        if (useActual && state.demoStart) {
+          delete state.demoStart;
+          gpsRequestSeq++;
+          save();
+        }
         gps = { lat: p.coords.latitude, lon: p.coords.longitude };
         if (!weatherByGps) { weatherByGps = true; loadWeather(); }
         lookupSuburb();
@@ -4269,6 +4345,7 @@
   }
 
   function applyGps(p) {
+    if (DEMO !== undefined && state.demoStart) return;
     gps = { lat: p.coords.latitude, lon: p.coords.longitude };
     if (gpsMarker) map.removeLayer(gpsMarker);
     gpsMarker = L.circleMarker([gps.lat, gps.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#1a73e8', fillOpacity: 1 }).addTo(map);
@@ -4281,11 +4358,13 @@
     panOn = on;
     if (followId === null && navigator.geolocation) {
       followId = navigator.geolocation.watchPosition(function (p) {
+        if (DEMO !== undefined && state.demoStart) return;
         applyGps(p);
         // An open popup means the driver is working on a stop; do not yank the map back to the GPS dot.
         if (panOn && !popupIsOpen) map.panTo([gps.lat, gps.lon]);
       }, function (err) {
         // Timeouts happen in weak signal; the watch keeps running, so only a refused permission ends following.
+        if (DEMO !== undefined && state.demoStart) return;
         if (!err || err.code !== 1) return;
         toast('Could not get your location. Check location permission.');
         followAuto = false;
@@ -4302,6 +4381,16 @@
   var resumeTimer = null;
   $('btn-follow').addEventListener('click', function () {
     clearTimeout(resumeTimer);
+    if (DEMO !== undefined && state.demoStart) {
+      getGps(true).then(function (g) {
+        if (!g) { toast('Could not get your location. Test driver start is still in use.'); return; }
+        followAuto = true;
+        setFollow(true);
+        map.setView([g.lat, g.lon], Math.max(map.getZoom(), 15));
+        renderAll();
+      });
+      return;
+    }
     if (panOn) { followAuto = false; setFollow(false); return; }
     followAuto = true;
     setFollow(true);
@@ -5266,7 +5355,7 @@
 
   $('btn-gps').addEventListener('click', function () {
     $('petrol').hidden = true;
-    getGps().then(function (g) {
+    getGps(DEMO !== undefined && !!state.demoStart).then(function (g) {
       if (g) { map.setView([g.lat, g.lon], Math.max(map.getZoom(), 15)); renderAll(); }
       else toast('Could not get your location. Check location permission.');
     });
@@ -5430,6 +5519,7 @@
 
   /* ---------- start ---------- */
 
+  if (state.demoStart) showDemoStartMarker();
   loadWeather();
   getGps();
   setFollow(false);
@@ -5451,6 +5541,16 @@
   renderTags();
   renderAll();
   fitAll();
+  if (DEMO !== undefined) {
+    window.requestAnimationFrame(function () {
+      var hint = document.createElement('div');
+      hint.className = 'demo-location-hint';
+      hint.setAttribute('role', 'status');
+      hint.textContent = 'To set the driver start: tap the map, tap the pin, then choose Set driver location. Drag START to move it.';
+      document.body.appendChild(hint);
+      setTimeout(function () { document.body.removeChild(hint); }, 7000);
+    });
+  }
   window.addEventListener('load', function () { map.invalidateSize(); });
   function placeHideArrow() {
     var arrow = $('btn-hide-ui'), wide = $('btn-wide'), addUp = $('btn-addup'), box = $('map-top-actions');
