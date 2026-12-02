@@ -3877,6 +3877,8 @@
     $('batch-order-list').addEventListener('click', function () {
       openPanel();
       $('order-list-toolbar').scrollIntoView({ block: 'start' });
+      // openPanel() resets scroll after 50ms; scroll again once that has run.
+      setTimeout(function () { $('order-list-toolbar').scrollIntoView({ block: 'start' }); }, 80);
     });
     $('batch-full-page').addEventListener('click', function () {
       openPanel();
@@ -5386,6 +5388,12 @@
       if (timesOn && !state.calculated) $('btn-addup').click();
     });
     apply();
+    // Times on at load: show times without waiting for Add up/time (no re-sort).
+    if (timesOn && !state.calculated && state.stops.some(RL.hasCoords)) {
+      state.nextNum = RL.renumber(state.stops);
+      state.calculated = true;
+      save();
+    }
   })();
 
   $('btn-buy').addEventListener('click', openBuy);
