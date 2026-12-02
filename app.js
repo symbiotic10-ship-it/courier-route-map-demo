@@ -2509,8 +2509,11 @@
           var point = { lat: pending.lat, lon: pending.lon };
           map.closePopup();
           clearPending();
-          setDemoStart(point.lat, point.lon);
+          try { setDemoStart(point.lat, point.lon); } catch (err) {
+            toast('Could not set driver location: ' + (err && err.message ? err.message : err));
+          }
         });
+        L.DomEvent.disableClickPropagation(setStart);
         row.appendChild(setStart);
       }
       var cancel = document.createElement('button');
