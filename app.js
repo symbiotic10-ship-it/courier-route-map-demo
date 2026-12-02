@@ -5548,7 +5548,13 @@
       hint.setAttribute('role', 'status');
       hint.textContent = 'To set the driver start: tap the map, tap the pin, then choose Set driver location. Drag START to move it.';
       document.body.appendChild(hint);
-      setTimeout(function () { document.body.removeChild(hint); }, 12000);
+      var hintTimer = setTimeout(dismissHint, 12000);
+      function dismissHint() {
+        clearTimeout(hintTimer);
+        document.removeEventListener('click', dismissHint);
+        document.body.removeChild(hint);
+      }
+      document.addEventListener('click', dismissHint, { once: true });
     });
   }
   window.addEventListener('load', function () { map.invalidateSize(); });
