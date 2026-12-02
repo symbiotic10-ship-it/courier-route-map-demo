@@ -605,11 +605,11 @@ div.stop-price { margin: 0; }
 .pin.k-p .pb { border-color: #2ecc71; }
 .pin.k-d .pb { border-color: #e5322d; }
 .pin .pn { position: relative; font-size: 12px; font-weight: 700; line-height: 1; }
-.pin .ptime { top: -13px; font-size: 15px; font-weight: 700; line-height: 1.1; padding: 1px 3px; border-radius: 3px; background: rgba(11, 31, 58, 0.9); }
+.pin .ptime { top: -13px; font-size: 11px; font-weight: 700; line-height: 1.1; padding: 1px 3px; border-radius: 3px; background: rgba(11, 31, 58, 0.9); }
 .num-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .num-row .num-edit { margin-bottom: 0; width: 64px; }
 .num-row span { font-size: 13px; font-weight: 600; }
-.pin .ptime { top: -28px; }
+.pin .ptime { top: -20px; }
 
 #results li { background: #d9ecff; color: #0b1f3a; }
 #results li:active { background: #fff; }
@@ -626,7 +626,7 @@ div.stop-price { margin: 0; }
 .pin .pk { display: flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1; padding: 0; overflow: visible; }
 
 @media (min-width: 768px) {
-  .pin .ptime { top: -38px; font-size: 22px; padding: 1px 5px; border-radius: 4px; }
+  .pin .ptime { top: -24px; font-size: 13px; padding: 1px 4px; border-radius: 4px; }
 }
 
 .popup-est { margin: 4px 0; font-weight: 700; }
