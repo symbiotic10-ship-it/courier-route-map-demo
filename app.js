@@ -1981,11 +1981,7 @@
       var from = state.stops.indexOf(s);
       if (from < 0) return;
       state.stops.splice(from, 1);
-      var at = 0, seen = 0;
-      while (at < state.stops.length && seen < v - 1) {
-        seen++;
-        at++;
-      }
+      var at = RL.slotForNumber(state.stops, v);
       state.stops.splice(at, 0, s);
       s.lock = true;
       s.last = false;
@@ -2242,7 +2238,7 @@
       tsel.setAttribute('aria-label', 'Change stop type and recalculate');
       tsel.style.background = TAGS[s.tag].color;
       tsel.style.color = TAGS[s.tag].dark ? '#111' : '#fff';
-      ['SC', 'EX', 'VIP', 'P', 'R', 'F', 'H'].forEach(function (k) {
+      ['SC', 'EX', 'VIP', 'P'].concat(['R', 'F', 'H'].indexOf(s.tag) >= 0 ? [s.tag] : []).forEach(function (k) {
         var o = document.createElement('option');
         o.value = k;
         o.textContent = k;
@@ -3188,7 +3184,8 @@
   /* ---------- batch add ---------- */
 
   (function batchAdd() {
-    var BATCH_TAGS = ['SC', 'EX', 'VIP', 'P', 'R', 'F', 'H'];
+    var BATCH_TAGS = ['SC', 'EX', 'VIP', 'P'];
+    var SPECIAL_TAGS = ['H', 'F', 'R'];
     var rows = [];
     var jobs = [];
     var editor = $('batch-editor');
@@ -3229,20 +3226,17 @@
       row.tagBtn.textContent = t;
       row.tagBtn.style.background = cfg.color;
       row.tagBtn.style.color = cfg.dark ? '#1a1a1a' : '#fff';
-      row.kindBtn.disabled = !!row.job || t === 'R' || t === 'H';
+      row.kindBtn.disabled = !!row.job || !!row.special || t === 'R' || t === 'H';
       row.input.placeholder = t === 'R' ? 'Address (optional for rest)' :
         t === 'H' ? 'Home address' :
+        t === 'F' ? 'Fuel stop address' :
         row.job ? (row.kind === 'D' ? 'Drop-off address' : 'Pickup address') : 'Address';
       updateCommit();
     }
 
     function nextBatchTag(row) {
-      var index = BATCH_TAGS.indexOf(row.tag);
-      var next = (index + 1) % BATCH_TAGS.length;
-      while (row.job && (BATCH_TAGS[next] === 'R' || BATCH_TAGS[next] === 'H')) {
-        next = (next + 1) % BATCH_TAGS.length;
-      }
-      return BATCH_TAGS[next];
+      var list = row.special ? SPECIAL_TAGS : BATCH_TAGS;
+      return list[(list.indexOf(row.tag) + 1) % list.length];
     }
 
     function setKind(row, k) {
@@ -3449,8 +3443,8 @@
       updateCommit();
     }
 
-    function addRow(job, role) {
-      var row = { tag: 'SC', chosen: null, results: null, job: job || null };
+    function addRow(job, role, special) {
+      var row = { tag: special || 'SC', special: special || null, chosen: null, results: null, job: job || null };
       var container = job ? job.container : wrap;
       var div = document.createElement('div');
       div.className = 'batch-row' + (job && role === 'D' ? ' batch-drop' : '');
@@ -3651,7 +3645,7 @@
       container.appendChild(jobNumberLabel);
       if (job && job.addDrop) container.appendChild(job.addDrop);
       rows.push(row);
-      setTag(row, 'SC');
+      setTag(row, special || 'SC');
       setKind(row, role || 'P');
       if (job) {
         kb.disabled = true;
@@ -3928,6 +3922,13 @@
       r.input.scrollIntoView({ block: 'start' });
       r.input.focus({ preventScroll: true });
     }
+    $('batch-add-special').addEventListener('click', function () {
+      var r = addRow(null, null, 'H');
+      if (!r) return;
+      r.input.style.scrollMarginTop = ($('batch-search-actions').getBoundingClientRect().height + 12) + 'px';
+      r.input.scrollIntoView({ block: 'start' });
+      r.input.focus({ preventScroll: true });
+    });
     $('batch-add-row').addEventListener('click', addStandaloneRow);
     $('batch-add-row-top').addEventListener('click', addStandaloneRow);
     $('batch-add-job').addEventListener('click', function () { scrollToJob(addJob()); });

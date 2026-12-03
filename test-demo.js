@@ -97,7 +97,7 @@ test('demo sample prices Express above Standard without changing company setting
   assert.equal(sample['use-reckoner'], 'yes');
 });
 
-test('standalone type button includes unpaid stops while linked rows retain their choices', () => {
+test('standalone type button excludes R/F/H; the separate row cycles Home, Fuel and Rest', () => {
   function element(tag) {
     return {
       tagName: tag, style: {}, children: [], listeners: {},
@@ -108,7 +108,7 @@ test('standalone type button includes unpaid stops while linked rows retain thei
   }
   const context = {
     document: { createElement: element },
-    BATCH_TAGS: ['SC', 'EX', 'VIP', 'P', 'R', 'F', 'H'],
+    BATCH_TAGS: ['SC', 'EX', 'VIP', 'P'], SPECIAL_TAGS: ['H', 'F', 'R'],
     TAGS: Object.fromEntries(['SC', 'EX', 'VIP', 'P', 'R', 'F', 'H'].map(tag => [tag, { color: '#000' }])),
     updateCommit() {}, toast() {}
   };
@@ -116,16 +116,22 @@ test('standalone type button includes unpaid stops while linked rows retain thei
     app.indexOf('    function setKind(row, k)'));
   const control = app.slice(app.indexOf("      var tb = document.createElement('button');"),
     app.indexOf('      // Pickup / Dropoff toggle for this row.'));
-  vm.runInNewContext(handlers + '\nfunction makeRow(job) { var row = { job: job, kindBtn: {}, input: {} };\n' +
-    control + '\nsetTag(row, "SC"); return row; }', context);
+  vm.runInNewContext(handlers + '\nfunction makeRow(job, special) { var row = { job: job, special: special || null, kindBtn: {}, input: {} };\n' +
+    control + '\nsetTag(row, special || "SC"); return row; }', context);
   const standalone = context.makeRow(null);
   assert.equal(standalone.tagBtn.tagName, 'button');
-  for (const tag of ['EX', 'VIP', 'P', 'R', 'F', 'H']) {
+  for (const tag of ['EX', 'VIP', 'P', 'SC']) {
     standalone.tagBtn.listeners.click();
     assert.equal(standalone.tag, tag);
-    assert.equal(standalone.kindBtn.disabled, tag === 'R' || tag === 'H');
   }
-  assert.equal(standalone.input.placeholder, 'Home address');
+  const special = context.makeRow(null, 'H');
+  assert.equal(special.input.placeholder, 'Home address');
+  assert.equal(special.kindBtn.disabled, true);
+  for (const tag of ['F', 'R', 'H']) {
+    special.tagBtn.listeners.click();
+    assert.equal(special.tag, tag);
+    assert.equal(special.kindBtn.disabled, true);
+  }
   const linked = context.makeRow({});
   assert.equal(linked.tagBtn.tagName, 'button');
   linked.tagBtn.listeners.click();

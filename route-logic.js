@@ -572,13 +572,33 @@
     return pickupOrder(out);
   }
 
-  // Numbers 1..n in route order, including rest breaks. Returns the next free number.
+  // Pickups that share one map marker (same coordinates or address) take one number when they sit next to each other.
+  function sharesPickupNumber(a, b) {
+    if (!a || !b || a.kind !== 'P' || b.kind !== 'P' || !hasCoords(a) || !hasCoords(b)) return false;
+    if (a.tag === 'H' || a.tag === 'R' || b.tag === 'H' || b.tag === 'R') return false;
+    if (a.lat === b.lat && a.lon === b.lon) return true;
+    var la = String(a.label || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    return !!la && la === String(b.label || '').trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  // Numbers 1..n in route order, including rest breaks; a run of shared-marker pickups counts once. Returns the next free number.
   function renumber(stops) {
     var n = 1;
-    stops.forEach(function (s) {
-      s.num = n++;
+    stops.forEach(function (s, i) {
+      if (i && sharesPickupNumber(stops[i - 1], s)) s.num = stops[i - 1].num;
+      else s.num = n++;
     });
     return n;
+  }
+
+  // List index where route number v begins, using the same numbering as renumber.
+  function slotForNumber(stops, v) {
+    var n = 0;
+    for (var i = 0; i < stops.length; i++) {
+      if (!(i && sharesPickupNumber(stops[i - 1], stops[i]))) n++;
+      if (n >= v) return i;
+    }
+    return stops.length;
   }
 
   // Arrival/departure per item: drive time + time on site (EST plus the driver's +/- adjustment) + rest breaks.
@@ -613,6 +633,7 @@
     logTable: logTable,
     sortByTiers: sortByTiers,
     renumber: renumber,
+    slotForNumber: slotForNumber,
     schedule: schedule
   };
 });
