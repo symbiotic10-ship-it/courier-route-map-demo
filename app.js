@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? (DEMO === '30' ? 'crm.demo7.' : 'crm.demo5.') + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? (DEMO === '30' ? 'crm.demo8.' : 'crm.demo5.') + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
@@ -114,6 +114,7 @@
           else if (job === 6 || job === 7) pt = pts[10];
           else if (job === 10) pt = pts[18];
         }
+        if (DEMO === '30' && !isPickup && job === 4) pt = ['Spearwood', -32.100, 115.770];
         if (pt[0] === 'Dawesville') pt = ['Dawesville', -32.63433, 115.63798];
         var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
         base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[job % codes.length], jobId: 'demojob' + job, jobName: 'Job ' + (job + 1), kind: isPickup ? 'P' : 'D', label: (isPickup ? 'Pickup ' : 'Drop-off ') + (job + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1 });
@@ -649,7 +650,7 @@
         display.textContent = 'Estimate unavailable: ' + error.message;
       }
     };
-    function withReckoner(s) { return s && window.PayReckoner ? Object.assign({}, s, { reckoner: window.PayReckoner }, DEMO !== undefined ? { 'use-reckoner': 'yes' } : {}) : s; }
+    function withReckoner(s) { return s && window.PayReckoner ? Object.assign({}, s, { reckoner: window.PayReckoner }, DEMO !== undefined ? { 'use-reckoner': s.sample === true ? 'no' : 'yes' } : {}) : s; }
     function payUsed() {
       if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
       return typeof PAY_PRESETS !== 'undefined' && PAY_PRESETS.courier ? withReckoner(Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v)) : null;

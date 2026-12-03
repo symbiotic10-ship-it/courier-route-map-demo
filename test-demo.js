@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const test = require('node:test');
 const vm = require('node:vm');
+const routeLogic = require('./route-logic');
+const reckoner = require('./pay-reckoner');
 
 const app = fs.readFileSync(require('node:path').join(__dirname, 'app.js'), 'utf8');
 
@@ -53,6 +55,37 @@ test('empty demo and real routes keep their existing storage', () => {
   assert.equal(real.state.stops[0].id, 'kept');
   const fresh = loadDemo('?demo=30');
   assert.equal(loadDemo('?demo=30', { [fresh.key]: saved }).state.stops[0].id, 'kept');
+});
+
+test('fresh 30-stop sample sorts through Fremantle before finishing south', () => {
+  const saved = JSON.stringify({ stops: [{ id: 'my-edited-demo' }] });
+  const result = loadDemo('?demo=30', { 'crm.demo7.30': saved });
+  assert.equal(result.storage['crm.demo7.30'], saved);
+  for (const start of [{ lat: -31.899, lon: 115.810 }, null]) {
+    const sorted = routeLogic.sortByTiers(result.state.stops, start);
+    assert.equal(sorted.length, 30);
+    assert.ok(sorted.findIndex(stop => stop.label === 'Pickup 6, Fremantle WA') <
+      sorted.findIndex(stop => stop.label === 'Pickup 9, Success WA'));
+    assert.match(sorted[sorted.length - 1].label, /Dawesville/);
+    sorted.filter(stop => stop.kind === 'D').forEach(drop => {
+      assert.ok(sorted.findIndex(stop => stop.kind === 'P' && stop.jobId === drop.jobId) < sorted.indexOf(drop));
+    });
+  }
+});
+
+test('demo sample prices Express above Standard without changing company settings', () => {
+  const context = { DEMO: '30', window: { PayReckoner: reckoner } };
+  vm.runInNewContext(app.slice(app.indexOf('    function withReckoner(s)'),
+    app.indexOf('    function payUsed()')), context);
+  const sample = { sample: true, mode: 'job', base: '15', 'rate-percent-SC': '100',
+    'rate-percent-EX': '115', 'use-reckoner': 'yes' };
+  const pickup = { id: 'p', jobId: 'j', kind: 'P', tag: 'SC', lat: -32, lon: 115 };
+  const drop = { id: 'd', jobId: 'j', kind: 'D', tag: 'SC', lat: -32.2, lon: 115 };
+  const settings = context.withReckoner(sample);
+  assert.equal(routeLogic.estimateDay([pickup, drop], [], '2026-12-04', settings).dayCents, 1500);
+  assert.equal(routeLogic.estimateDay([{ ...pickup, tag: 'EX' }, drop], [], '2026-12-04', settings).dayCents, 1725);
+  assert.equal(context.withReckoner({ 'use-reckoner': 'yes' })['use-reckoner'], 'yes');
+  assert.equal(sample['use-reckoner'], 'yes');
 });
 
 test('one pickup serving three drop-offs shows MP3 without duplicating stops', () => {
