@@ -311,6 +311,7 @@ input, select, textarea {
 .pin.k-p .pk { background: #1f9d55; }
 .pin.k-d .pk { background: #c62828; }
 .pin .pmore { position: absolute; left: 10px; top: -16px; z-index: 3; padding: 0 6px; border-radius: 10px; background: #ff9800; color: #111; border: 2px solid #fff; font-size: 16px; font-weight: 900; line-height: 20px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.pin .pmore-other { top: -40px; }
 .kind-select { min-height: 30px; padding: 0 10px; margin-right: 0; border: 0; border-radius: 15px; font-size: 13px; font-weight: 700; color: #fff; }
 .kind-select.k-p { background: #1f9d55; }
 .kind-select.k-d { background: #c62828; }
@@ -684,8 +685,8 @@ div.stop-price { margin: 0; }
 #driver-fatigue { position: absolute; top: 0; left: calc(100vw - 20px); transform: translateX(-100%); z-index: 1100; width: max-content; }
 /* Size Fatigue to Pay log without changing the Pay log button. */
 #driver-fatigue::before { content: "Pay log"; display: block; min-height: 34px; padding: 0 8px; font-size: 14px; font-weight: 700; white-space: nowrap; visibility: hidden; }
-#map-pay-actions #btn-driver-fatigue { position: absolute; top: 0; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 34px; padding: 0 2px; border-radius: 0; background: #1769c2; color: #fff; font-size: 12px; font-weight: 700; }
-#driver-fatigue-current { flex: 0 0 8px; width: 8px; height: 8px; border-radius: 50%; background: #64748b; box-shadow: 0 0 0 1px #fff; }
+#map-pay-actions #btn-driver-fatigue { position: absolute; top: 0; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 34px; padding: 0; border-radius: 0; background: #1769c2; color: #fff; font-size: 14px; font-weight: 700; }
+#driver-fatigue-current { flex: 1 0 12px; min-width: 12px; width: auto; height: auto; align-self: stretch; border-radius: 0; background: #64748b; }
 #driver-fatigue-current[data-level="1"], #driver-fatigue-popup button[data-fatigue-level="1"]::before { background: #2eae5b; }
 #driver-fatigue-current[data-level="2"], #driver-fatigue-popup button[data-fatigue-level="2"]::before { background: #83bd3f; }
 #driver-fatigue-current[data-level="3"], #driver-fatigue-popup button[data-fatigue-level="3"]::before { background: #e6bd25; }
@@ -880,7 +881,7 @@ button, .popup-actions a, .popup-go, .row .meta .contact, #map .leaflet-bar a,
   #map-photo-actions button { min-height: 52px; padding: 0 16px; font-size: 18px; }
   #map-pay-actions button { min-height: 48px; font-size: 18px; }
   #driver-fatigue::before { min-height: 48px; font-size: 18px; }
-  #map-pay-actions #btn-driver-fatigue { min-height: 48px; font-size: 14px; }
+  #map-pay-actions #btn-driver-fatigue { min-height: 48px; font-size: 18px; }
   #map-pay-status { font-size: 15px; }
   .stop-marker-popup .popup-primary > button, .stop-marker-popup .popup-primary > .popup-go { min-height: 48px; font-size: 20px; }
   .stop-marker-popup .popup-secondary > button, .stop-marker-popup .popup-actions button, .stop-marker-popup .popup-go { min-height: 44px; font-size: 16px; }
