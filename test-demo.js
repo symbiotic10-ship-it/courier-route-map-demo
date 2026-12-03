@@ -97,7 +97,7 @@ test('demo sample prices Express above Standard without changing company setting
   assert.equal(sample['use-reckoner'], 'yes');
 });
 
-test('standalone type dropdown selects unpaid stops while linked rows keep their button', () => {
+test('standalone type button includes unpaid stops while linked rows retain their choices', () => {
   function element(tag) {
     return {
       tagName: tag, style: {}, children: [], listeners: {},
@@ -114,18 +114,16 @@ test('standalone type dropdown selects unpaid stops while linked rows keep their
   };
   const handlers = app.slice(app.indexOf('    function setTag(row, t)'),
     app.indexOf('    function setKind(row, k)'));
-  const control = app.slice(app.indexOf("      var tb = document.createElement(job ? 'button' : 'select');"),
+  const control = app.slice(app.indexOf("      var tb = document.createElement('button');"),
     app.indexOf('      // Pickup / Dropoff toggle for this row.'));
   vm.runInNewContext(handlers + '\nfunction makeRow(job) { var row = { job: job, kindBtn: {}, input: {} };\n' +
     control + '\nsetTag(row, "SC"); return row; }', context);
   const standalone = context.makeRow(null);
-  assert.equal(standalone.tagBtn.tagName, 'select');
-  assert.deepEqual(standalone.tagBtn.children.map(option => option.value), context.BATCH_TAGS);
-  for (const tag of ['R', 'F', 'H']) {
-    standalone.tagBtn.value = tag;
-    standalone.tagBtn.listeners.change();
+  assert.equal(standalone.tagBtn.tagName, 'button');
+  for (const tag of ['EX', 'VIP', 'P', 'R', 'F', 'H']) {
+    standalone.tagBtn.listeners.click();
     assert.equal(standalone.tag, tag);
-    assert.equal(standalone.kindBtn.disabled, tag !== 'F');
+    assert.equal(standalone.kindBtn.disabled, tag === 'R' || tag === 'H');
   }
   assert.equal(standalone.input.placeholder, 'Home address');
   const linked = context.makeRow({});
