@@ -2367,7 +2367,11 @@
     var path = [];
     var pickupMarkers = new Map();
     var pointKinds = new Map();
+    var pickupDeliveries = new Map();
     state.stops.forEach(function (stop) {
+      if (stop.jobId && kindOf(stop) === 'D' && stop.tag !== 'H' && stop.tag !== 'R') {
+        pickupDeliveries.set(stop.jobId, (pickupDeliveries.get(stop.jobId) || 0) + 1);
+      }
       if (stop.tag === 'H' || stop.tag === 'R' || !RL.hasCoords(stop)) return;
       var pointKey = JSON.stringify([stop.lat, stop.lon]);
       var kinds = pointKinds.get(pointKey) || {};
@@ -2387,6 +2391,7 @@
       if (!RL.hasCoords(s)) return;
       path.push([s.lat, s.lon]);
       var keys = s.tag !== 'H' && s.tag !== 'R' ? markerKeys(s) : [];
+      var pickupCount = keys.length && kindOf(s) === 'P' ? Math.max(1, pickupDeliveries.get(s.jobId) || 0) : 1;
       var kindsAtPoint = pointKinds.get(JSON.stringify([s.lat, s.lon]));
       var splitKind = kindsAtPoint && kindsAtPoint.P && kindsAtPoint.D ? kindOf(s) : null;
       var existing = null;
@@ -2395,7 +2400,7 @@
       }
       if (existing) {
         markerById[s.id] = existing;
-        existing.options.stackCount = (existing.options.stackCount || 0) + 1;
+        existing.options.stackCount = (existing.options.stackCount || 0) + pickupCount;
         var rank = { VIP: 4, P: 3, EX: 2, SC: 1 };
         var top = existing.options.stackTag || existing.options.firstStop.tag;
         if ((rank[s.tag] || 0) > (rank[top] || 0)) top = s.tag;
@@ -2407,7 +2412,7 @@
       }
       var openedStopId = null;
       var firstTime = sched && sched.items[i].arrive;
-      var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, 0, null, splitKind) }).bindPopup(function () {
+      var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
         return popupFor(active || s);
       }, {
@@ -2420,6 +2425,8 @@
       mk.options.firstStop = s;
       mk.options.firstTime = firstTime;
       mk.options.splitKind = splitKind;
+      mk.options.stackCount = pickupCount - 1;
+      if (pickupCount > 1) mk.setZIndexOffset(1000 * (pickupCount - 1));
       mk.on('popupopen', function () {
         openedStopId = mk.options.stopId;
         photoStopId = openedStopId;

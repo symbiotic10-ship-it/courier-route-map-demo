@@ -54,3 +54,42 @@ test('empty demo and real routes keep their existing storage', () => {
   const fresh = loadDemo('?demo=30');
   assert.equal(loadDemo('?demo=30', { [fresh.key]: saved }).state.stops[0].id, 'kept');
 });
+
+test('one pickup serving three drop-offs shows MP3 without duplicating stops', () => {
+  const stops = [
+    { id: 'pickup', jobId: 'job', kind: 'P', tag: 'SC', lat: -32, lon: 115 },
+    { id: 'drop-1', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.1, lon: 115 },
+    { id: 'drop-2', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.2, lon: 115 },
+    { id: 'drop-3', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.3, lon: 115 }
+  ];
+  const context = {
+    state: { stops, calculated: false },
+    markers: { clearLayers() {} }, markerById: {}, routeLine: null, gps: null,
+    map: { getSize: () => ({ x: 390 }) },
+    RL: { hasCoords: stop => Number.isFinite(stop.lat) && Number.isFinite(stop.lon) },
+    kindOf: stop => stop.kind,
+    pinIcon: (stop, time, more) => ({ count: more + 1 }),
+    L: {
+      marker: (coords, options) => ({
+        options,
+        bindPopup() { return this; },
+        addTo() { return this; },
+        on() { return this; },
+        setIcon(icon) { this.options.icon = icon; },
+        setZIndexOffset() {}
+      })
+    }
+  };
+  vm.runInNewContext(app.slice(app.indexOf('  function renderMap() {'),
+    app.indexOf('  // Replaces the straight legs')), context);
+  context.renderMap();
+  assert.equal(context.markerById.pickup.options.icon.count, 3);
+  assert.equal(stops.length, 4);
+  stops.push({ id: 'another-pickup', kind: 'P', tag: 'SC', lat: -32, lon: 115 });
+  context.renderMap();
+  assert.equal(context.markerById.pickup.options.icon.count, 4);
+  assert.equal(context.markerById.pickup, context.markerById['another-pickup']);
+  stops.splice(2, 2);
+  context.renderMap();
+  assert.equal(context.markerById.pickup.options.icon.count, 2);
+});
