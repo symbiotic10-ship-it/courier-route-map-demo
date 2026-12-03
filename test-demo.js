@@ -134,6 +134,31 @@ test('standalone type dropdown selects unpaid stops while linked rows keep their
   assert.equal(linked.tag, 'EX');
 });
 
+test('first stop type change after loading a demo can be undone and redone', () => {
+  const state = { stops: [{ id: 's', tag: 'SC', kind: 'D' }], log: [], nextNum: 2, calculated: true };
+  const controls = { 'btn-undo': { hidden: true }, 'btn-redo': { hidden: true } };
+  const context = {
+    DEMO: '0', state, RL: routeLogic, STORE_KEY: 'test',
+    document: { getElementById: id => controls[id] },
+    localStorage: { setItem() {} }, map: { closePopup() {} },
+    toast() {}, renderAll() {}, refreshPayEstimate() {}, updateLinkedPayCode() {}, reopenPopup() {}
+  };
+  vm.runInNewContext(
+    app.slice(app.indexOf('  var undoStack = [];'), app.indexOf('  function toast(msg)')) +
+    app.slice(app.indexOf('  function stepHistory('), app.indexOf('  function removeStop(')) +
+    app.slice(app.indexOf('  function changeTag('), app.indexOf('  function makeLast(')),
+    context
+  );
+  context.changeTag('s', 'EX', true);
+  assert.equal(state.stops[0].tag, 'EX');
+  assert.equal(controls['btn-undo'].hidden, false);
+  context.undoDelete();
+  assert.equal(state.stops[0].tag, 'SC');
+  assert.equal(controls['btn-redo'].hidden, false);
+  context.redoChange();
+  assert.equal(state.stops[0].tag, 'EX');
+});
+
 test('one pickup serving three drop-offs shows MP3 without duplicating stops', () => {
   const stops = [
     { id: 'pickup', jobId: 'job', kind: 'P', tag: 'SC', lat: -32, lon: 115 },

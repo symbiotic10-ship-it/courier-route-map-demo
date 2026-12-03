@@ -157,6 +157,8 @@
     if (r) r.hidden = !redoStack.length;
   }
 
+  if (DEMO !== undefined) trackUndo();
+
   function save() {
     var ordered = RL.pickupOrder(state.stops);
     if (ordered.some(function (s, i) { return s !== state.stops[i]; })) {
