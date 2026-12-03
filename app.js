@@ -1981,7 +1981,11 @@
       var from = state.stops.indexOf(s);
       if (from < 0) return;
       state.stops.splice(from, 1);
-      var at = RL.slotForNumber(state.stops, v);
+      var at = 0, seen = 0;
+      while (at < state.stops.length && seen < v - 1) {
+        seen++;
+        at++;
+      }
       state.stops.splice(at, 0, s);
       s.lock = true;
       s.last = false;
