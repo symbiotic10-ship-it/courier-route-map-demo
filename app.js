@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? 'crm.demo5.' + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? (DEMO === '30' ? 'crm.demo7.' : 'crm.demo5.') + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
@@ -108,6 +108,12 @@
         var job = Math.floor(i / 2);
         var isPickup = i % 2 === 0;
         var pt = isPickup ? pts[job * 2] : pts[Math.min(pts.length - 1, job * 2 + 2 + job % 3)];
+        // Shared pickup sites demonstrate MP3 at Innaloo/Fremantle and MP2 at Kwinana.
+        if (DEMO === '30' && isPickup) {
+          if (job === 1 || job === 2) pt = pts[0];
+          else if (job === 6 || job === 7) pt = pts[10];
+          else if (job === 10) pt = pts[18];
+        }
         if (pt[0] === 'Dawesville') pt = ['Dawesville', -32.63433, 115.63798];
         var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
         base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[job % codes.length], jobId: 'demojob' + job, jobName: 'Job ' + (job + 1), kind: isPickup ? 'P' : 'D', label: (isPickup ? 'Pickup ' : 'Drop-off ') + (job + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1 });
