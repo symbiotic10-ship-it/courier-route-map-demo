@@ -1845,6 +1845,9 @@
     if (keep) reopenPopup(id);
   }
 
+  // Map markers are numbered 1, 2, 3... per marker, so a merged MP/MD marker uses one number.
+  var markerNums = {};
+
   function pinIcon(s, timeMs, more, topTag, splitKind) {
     var t = TAGS[s.tag];
     var cls = 'pin ' + (state.calculated ? 'sq' : 'ci') + (t.dark ? ' dark' : '') + (s.tag !== 'R' ? ' k-' + kindOf(s).toLowerCase() : '') + (splitKind === 'P' ? ' split-p' : splitKind === 'D' ? ' split-d' : '');
@@ -1854,7 +1857,7 @@
     var stack = more > 0 ? '<span class="pmore"' + (bt ? ' style="background:' + bt.color + ';color:' + (bt.dark ? '#111' : '#fff') + '"' : '') + '>M' + kindOf(s) + (more + 1) + '</span>' : '';
     return L.divIcon({
       className: '',
-      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><b class="pn">' + (s.num == null ? s.tag : s.num) + '</b>' + kb + time + stack + '</div>',
+      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><b class="pn">' + (markerNums[s.id] != null ? markerNums[s.id] : s.num == null ? s.tag : s.num) + '</b>' + kb + time + stack + '</div>',
       iconSize: [24, 24],
       iconAnchor: [splitKind === 'P' ? 28 : splitKind === 'D' ? -4 : 12, 30],
       popupAnchor: [0, -30]
@@ -2376,6 +2379,8 @@
     if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
     var path = [];
     var pickupMarkers = new Map();
+    markerNums = {};
+    var markerSeq = 0;
     var pointKinds = new Map();
     var pickupDeliveries = new Map();
     state.stops.forEach(function (stop) {
@@ -2422,6 +2427,7 @@
       }
       var openedStopId = null;
       var firstTime = sched && sched.items[i].arrive;
+      markerNums[s.id] = ++markerSeq;
       var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, pickupCount > 1 ? s.tag : null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
         return popupFor(active || s);
