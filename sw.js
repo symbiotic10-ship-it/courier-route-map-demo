@@ -1,13 +1,13 @@
 'use strict';
 
-var CACHE = 'crm-static-v422';
+var CACHE = 'crm-static-v423';
 var TILES = 'crm-tiles-v1';
 var MAX_TILES = 400;
 var ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './app.js',
+  './style.css?v=423',
+  './app.js?v=423',
   './route-logic.js',
   './pay-reckoner.js',
   './address-notes.js',
@@ -76,7 +76,7 @@ self.addEventListener('fetch', function (event) {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(req).then(function (hit) {
+    caches.match(req, { ignoreSearch: true }).then(function (hit) {
       return hit || fetch(req).catch(function () {
         if (req.mode === 'navigate') return caches.match('./index.html');
       });

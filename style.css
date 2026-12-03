@@ -311,7 +311,6 @@ input, select, textarea {
 .pin.k-p .pk { background: #1f9d55; }
 .pin.k-d .pk { background: #c62828; }
 .pin .pmore { position: absolute; left: 10px; top: -16px; z-index: 3; padding: 0 6px; border-radius: 10px; background: #ff9800; color: #111; border: 2px solid #fff; font-size: 16px; font-weight: 900; line-height: 20px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
-.pin .pmore-other { top: -40px; }
 .kind-select { min-height: 30px; padding: 0 10px; margin-right: 0; border: 0; border-radius: 15px; font-size: 13px; font-weight: 700; color: #fff; }
 .kind-select.k-p { background: #1f9d55; }
 .kind-select.k-d { background: #c62828; }

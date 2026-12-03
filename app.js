@@ -1843,20 +1843,9 @@
     var kb = s.tag !== 'R' ? '<span class="pk">' + kindOf(s) + '</span>' : '';
     var bt = TAGS[topTag] || null;
     var stack = more > 0 ? '<span class="pmore"' + (bt ? ' style="background:' + bt.color + ';color:' + (bt.dark ? '#111' : '#fff') + '"' : '') + '>M' + kindOf(s) + (more + 1) + '</span>' : '';
-    var pairedKind = kindOf(s) === 'P' ? 'D' : 'P';
-    var address = String(s.label || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    var pairedCount = 0;
-    if (s.tag !== 'R' && s.tag !== 'H') {
-      state.stops.forEach(function (candidate) {
-        if (!RL.hasCoords(candidate) || candidate.tag === 'H' || candidate.tag === 'R' || kindOf(candidate) !== pairedKind) return;
-        var candidateAddress = String(candidate.label || '').trim().replace(/\s+/g, ' ').toLowerCase();
-        if ((candidate.lat === s.lat && candidate.lon === s.lon) || (address && candidateAddress === address)) pairedCount++;
-      });
-    }
-    var pairedStack = pairedCount > 1 ? '<span class="pmore' + (more > 0 ? ' pmore-other' : '') + '">M' + pairedKind + pairedCount + '</span>' : '';
     return L.divIcon({
       className: '',
-      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><b class="pn">' + (s.num == null ? s.tag : s.num) + '</b>' + kb + time + stack + pairedStack + '</div>',
+      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><b class="pn">' + (s.num == null ? s.tag : s.num) + '</b>' + kb + time + stack + '</div>',
       iconSize: [24, 24],
       iconAnchor: [12, 30],
       popupAnchor: [0, -30]
