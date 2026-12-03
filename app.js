@@ -2385,6 +2385,7 @@
         if ((rank[s.tag] || 0) > (rank[top] || 0)) top = s.tag;
         existing.options.stackTag = top;
         existing.setIcon(pinIcon(existing.options.firstStop, existing.options.firstTime, existing.options.stackCount, top));
+        existing.setZIndexOffset(1000 * existing.options.stackCount + (kindOf(s) === 'D' ? 1 : 0));
         keys.forEach(function (key) { pickupMarkers.set(key, existing); });
         return;
       }
