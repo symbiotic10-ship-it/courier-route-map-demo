@@ -2021,6 +2021,13 @@
 
   function overlappingStopPicker(stop) {
     var nearby = overlappingStops(stop);
+    var linked = stop.jobId && kindOf(stop) === 'P' ? state.stops.filter(function (candidate) {
+      return candidate.jobId === stop.jobId && candidate.tag !== 'R' && candidate.tag !== 'H' &&
+        kindOf(candidate) === 'D' && RL.hasCoords(candidate);
+    }) : [];
+    if (linked.length > 1) linked.forEach(function (candidate) {
+      if (!nearby.some(function (item) { return item.id === candidate.id; })) nearby.push(candidate);
+    });
     if (nearby.length < 2) return null;
     var label = document.createElement('label');
     label.className = 'overlapping-stops';
@@ -2412,7 +2419,7 @@
       }
       var openedStopId = null;
       var firstTime = sched && sched.items[i].arrive;
-      var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, null, splitKind) }).bindPopup(function () {
+      var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, pickupCount > 1 ? s.tag : null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
         return popupFor(active || s);
       }, {

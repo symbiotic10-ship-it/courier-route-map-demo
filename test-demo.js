@@ -93,3 +93,37 @@ test('one pickup serving three drop-offs shows MP3 without duplicating stops', (
   context.renderMap();
   assert.equal(context.markerById.pickup.options.icon.count, 2);
 });
+
+test('multi-drop picker lists the pickup and linked deliveries', () => {
+  const stops = [
+    { id: 'pickup', jobId: 'job', kind: 'P', tag: 'SC', lat: -32, lon: 115 },
+    { id: 'drop-1', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.1, lon: 115 },
+    { id: 'drop-2', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.2, lon: 115 },
+    { id: 'drop-3', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.3, lon: 115 }
+  ];
+  const element = () => ({
+    children: [], listeners: {},
+    appendChild(child) { this.children.push(child); },
+    setAttribute() {},
+    addEventListener(name, handler) { this.listeners[name] = handler; }
+  });
+  let selected;
+  let closed = 0;
+  const context = {
+    state: { stops },
+    RL: { hasCoords: stop => Number.isFinite(stop.lat) && Number.isFinite(stop.lon) },
+    kindOf: stop => stop.kind,
+    map: { latLngToLayerPoint: ([lat, lon]) => ({ x: lon * 1000, y: lat * 1000 }), closePopup() { closed++; } },
+    openEntryFor: () => null,
+    reopenPopup: id => { selected = id; },
+    document: { createElement: element }
+  };
+  vm.runInNewContext(app.slice(app.indexOf('  function overlappingStops('),
+    app.indexOf('  function popupNotesButton(')), context);
+  const select = context.overlappingStopPicker(stops[0]).children[0];
+  assert.deepEqual(select.children.map(option => option.value), ['pickup', 'drop-1', 'drop-2', 'drop-3']);
+  select.value = 'drop-2';
+  select.listeners.change();
+  assert.equal(closed, 1);
+  assert.equal(selected, 'drop-2');
+});
