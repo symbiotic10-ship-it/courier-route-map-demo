@@ -766,6 +766,8 @@ div.stop-price { margin: 0; }
 .batch-cancel { order: 7; min-height: 40px; padding: 0 10px; background: var(--card); border: 1px solid var(--line); color: var(--text); }
 .batch-remove-standalone { order: 8; min-height: 40px; padding: 0 10px; background: #b3261e; }
 .batch-tag { order: 3; flex: 0 0 52px; min-height: 38px; margin: 0; padding: 0; border: 0; border-radius: 8px; font-size: 13px; font-weight: 800; }
+select.batch-tag { flex-basis: 65px; padding: 0 2px; }
+select.batch-tag option { background: #fff; color: #111; }
 .batch-kind { order: 4; flex: 0 0 38px; min-height: 38px; margin: 0; padding: 0; border: 0; border-radius: 8px; font-size: 14px; font-weight: 800; color: #fff; }
 .batch-est { order: 5; flex: 0 0 60px; min-height: 38px; margin: 0; padding: 0 4px; font-size: 14px; }
 .batch-label { margin: 2px 0 4px; font-size: 13px; color: var(--muted); }

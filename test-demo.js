@@ -88,6 +88,43 @@ test('demo sample prices Express above Standard without changing company setting
   assert.equal(sample['use-reckoner'], 'yes');
 });
 
+test('standalone type dropdown selects unpaid stops while linked rows keep their button', () => {
+  function element(tag) {
+    return {
+      tagName: tag, style: {}, children: [], listeners: {},
+      appendChild(child) { this.children.push(child); },
+      setAttribute() {},
+      addEventListener(name, handler) { this.listeners[name] = handler; }
+    };
+  }
+  const context = {
+    document: { createElement: element },
+    BATCH_TAGS: ['SC', 'EX', 'VIP', 'P', 'R', 'F', 'H'],
+    TAGS: Object.fromEntries(['SC', 'EX', 'VIP', 'P', 'R', 'F', 'H'].map(tag => [tag, { color: '#000' }])),
+    updateCommit() {}, toast() {}
+  };
+  const handlers = app.slice(app.indexOf('    function setTag(row, t)'),
+    app.indexOf('    function setKind(row, k)'));
+  const control = app.slice(app.indexOf("      var tb = document.createElement(job ? 'button' : 'select');"),
+    app.indexOf('      // Pickup / Dropoff toggle for this row.'));
+  vm.runInNewContext(handlers + '\nfunction makeRow(job) { var row = { job: job, kindBtn: {}, input: {} };\n' +
+    control + '\nsetTag(row, "SC"); return row; }', context);
+  const standalone = context.makeRow(null);
+  assert.equal(standalone.tagBtn.tagName, 'select');
+  assert.deepEqual(standalone.tagBtn.children.map(option => option.value), context.BATCH_TAGS);
+  for (const tag of ['R', 'F', 'H']) {
+    standalone.tagBtn.value = tag;
+    standalone.tagBtn.listeners.change();
+    assert.equal(standalone.tag, tag);
+    assert.equal(standalone.kindBtn.disabled, tag !== 'F');
+  }
+  assert.equal(standalone.input.placeholder, 'Home address');
+  const linked = context.makeRow({});
+  assert.equal(linked.tagBtn.tagName, 'button');
+  linked.tagBtn.listeners.click();
+  assert.equal(linked.tag, 'EX');
+});
+
 test('one pickup serving three drop-offs shows MP3 without duplicating stops', () => {
   const stops = [
     { id: 'pickup', jobId: 'job', kind: 'P', tag: 'SC', lat: -32, lon: 115 },

@@ -3224,7 +3224,8 @@
       }
       row.tag = t;
       var cfg = TAGS[t];
-      row.tagBtn.textContent = t;
+      if (row.job) row.tagBtn.textContent = t;
+      else row.tagBtn.value = t;
       row.tagBtn.style.background = cfg.color;
       row.tagBtn.style.color = cfg.dark ? '#1a1a1a' : '#fff';
       row.kindBtn.disabled = !!row.job || t === 'R' || t === 'H';
@@ -3452,13 +3453,24 @@
       var container = job ? job.container : wrap;
       var div = document.createElement('div');
       div.className = 'batch-row' + (job && role === 'D' ? ' batch-drop' : '');
-      var tb = document.createElement('button');
-      tb.type = 'button';
+      var tb = document.createElement(job ? 'button' : 'select');
       tb.className = 'batch-tag';
-      tb.setAttribute('aria-label', 'Job type, tap to change');
-      tb.addEventListener('click', function () {
-        setTag(row, nextBatchTag(row));
-      });
+      if (job) {
+        tb.type = 'button';
+        tb.setAttribute('aria-label', 'Job type, tap to change');
+        tb.addEventListener('click', function () {
+          setTag(row, nextBatchTag(row));
+        });
+      } else {
+        tb.setAttribute('aria-label', 'Standalone stop type');
+        BATCH_TAGS.forEach(function (tag) {
+          var option = document.createElement('option');
+          option.value = tag;
+          option.textContent = tag;
+          tb.appendChild(option);
+        });
+        tb.addEventListener('change', function () { setTag(row, tb.value); });
+      }
       row.tagBtn = tb;
       // Pickup / Dropoff toggle for this row.
       var kb = document.createElement('button');
