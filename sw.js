@@ -6,8 +6,8 @@ var MAX_TILES = 400;
 var ASSETS = [
   './',
   './index.html',
-  './style.css?v=435',
-  './app.js?v=435',
+  './style.css?v=436',
+  './app.js?v=436',
   './route-logic.js',
   './pay-reckoner.js',
   './address-notes.js',
