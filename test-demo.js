@@ -73,6 +73,15 @@ test('fresh 30-stop sample sorts through Fremantle before finishing south', () =
   }
 });
 
+test('repeated sorts keep the same order when the furthest demo stops share a location', () => {
+  const start = { lat: -31.89, lon: 115.86 };
+  const first = routeLogic.sortByTiers(loadDemo('?demo=30').state.stops, start);
+  const second = routeLogic.sortByTiers(first, start);
+  const third = routeLogic.sortByTiers(second, start);
+  assert.deepEqual(second.map(stop => stop.id), first.map(stop => stop.id));
+  assert.deepEqual(third.map(stop => stop.id), first.map(stop => stop.id));
+});
+
 test('demo sample prices Express above Standard without changing company settings', () => {
   const context = { DEMO: '30', window: { PayReckoner: reckoner } };
   vm.runInNewContext(app.slice(app.indexOf('    function withReckoner(s)'),

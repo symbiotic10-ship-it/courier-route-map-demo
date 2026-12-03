@@ -1,13 +1,13 @@
 'use strict';
 
-var CACHE = 'crm-static-v430';
+var CACHE = 'crm-static-v431';
 var TILES = 'crm-tiles-v1';
 var MAX_TILES = 400;
 var ASSETS = [
   './',
   './index.html',
-  './style.css?v=430',
-  './app.js?v=430',
+  './style.css?v=431',
+  './app.js?v=431',
   './route-logic.js',
   './pay-reckoner.js',
   './address-notes.js',

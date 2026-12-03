@@ -541,7 +541,7 @@
       // Furthest from the start goes last in the final tier so the run ends out the far side.
       var far = null;
       if (!flat && rank === lastRank && from && pool.length > 1 && pool.every(hasCoords)) {
-        far = pool.reduce(function (a, b) { return haversineKm(from, b) > haversineKm(from, a) ? b : a; });
+        far = pool.reduce(function (a, b) { return haversineKm(from, b) >= haversineKm(from, a) ? b : a; });
         pool = pool.filter(function (s) { return s !== far; });
       }
       var ordered = nearestOrder(pool, cur, true);
