@@ -3626,7 +3626,7 @@
       var goods = !job || role === 'P' ? goodsFields(job || row) :
         ((job.existingPickup || job.addDrop) && role === 'D' ? goodsFields(row) : null);
       row.hasGoods = !!(job && role === 'D' && goods);
-      if (goods) container.appendChild(goods);
+      if (goods && !special) container.appendChild(goods);
       var jobNumberLabel = document.createElement('label');
       jobNumberLabel.className = 'batch-job-number' + (job && role === 'D' ? ' batch-drop-job-number' : '');
       jobNumberLabel.textContent = job ? (role === 'D' ? 'Drop-off' : 'Pickup') + ' business name and/or job number (optional)' :
@@ -3642,7 +3642,7 @@
       });
       row.jobNumberInput = jobNumberInput;
       jobNumberLabel.appendChild(jobNumberInput);
-      container.appendChild(jobNumberLabel);
+      if (!special) container.appendChild(jobNumberLabel);
       if (job && job.addDrop) container.appendChild(job.addDrop);
       rows.push(row);
       setTag(row, special || 'SC');
