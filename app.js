@@ -1836,9 +1836,9 @@
     if (keep) reopenPopup(id);
   }
 
-  function pinIcon(s, timeMs, more, topTag) {
+  function pinIcon(s, timeMs, more, topTag, splitKind) {
     var t = TAGS[s.tag];
-    var cls = 'pin ' + (state.calculated ? 'sq' : 'ci') + (t.dark ? ' dark' : '') + (s.tag !== 'R' ? ' k-' + kindOf(s).toLowerCase() : '');
+    var cls = 'pin ' + (state.calculated ? 'sq' : 'ci') + (t.dark ? ' dark' : '') + (s.tag !== 'R' ? ' k-' + kindOf(s).toLowerCase() : '') + (splitKind === 'P' ? ' split-p' : splitKind === 'D' ? ' split-d' : '');
     var time = timeMs ? '<span class="ptime">' + fmtTime(timeMs) + '</span>' : '';
     var kb = s.tag !== 'R' ? '<span class="pk">' + kindOf(s) + '</span>' : '';
     var bt = TAGS[topTag] || null;
@@ -1847,7 +1847,7 @@
       className: '',
       html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><b class="pn">' + (s.num == null ? s.tag : s.num) + '</b>' + kb + time + stack + '</div>',
       iconSize: [24, 24],
-      iconAnchor: [12, 30],
+      iconAnchor: [splitKind === 'P' ? 28 : splitKind === 'D' ? -4 : 12, 30],
       popupAnchor: [0, -30]
     });
   }
@@ -2360,6 +2360,14 @@
     if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
     var path = [];
     var pickupMarkers = new Map();
+    var pointKinds = new Map();
+    state.stops.forEach(function (stop) {
+      if (stop.tag === 'H' || stop.tag === 'R' || !RL.hasCoords(stop)) return;
+      var pointKey = JSON.stringify([stop.lat, stop.lon]);
+      var kinds = pointKinds.get(pointKey) || {};
+      kinds[kindOf(stop)] = true;
+      pointKinds.set(pointKey, kinds);
+    });
     function markerKeys(stop) {
       var type = kindOf(stop);
       var keys = [JSON.stringify(['point', type, stop.lat, stop.lon])];
@@ -2373,6 +2381,8 @@
       if (!RL.hasCoords(s)) return;
       path.push([s.lat, s.lon]);
       var keys = s.tag !== 'H' && s.tag !== 'R' ? markerKeys(s) : [];
+      var kindsAtPoint = pointKinds.get(JSON.stringify([s.lat, s.lon]));
+      var splitKind = kindsAtPoint && kindsAtPoint.P && kindsAtPoint.D ? kindOf(s) : null;
       var existing = null;
       for (var keyIndex = 0; keyIndex < keys.length && !existing; keyIndex++) {
         existing = pickupMarkers.get(keys[keyIndex]);
@@ -2384,14 +2394,14 @@
         var top = existing.options.stackTag || existing.options.firstStop.tag;
         if ((rank[s.tag] || 0) > (rank[top] || 0)) top = s.tag;
         existing.options.stackTag = top;
-        existing.setIcon(pinIcon(existing.options.firstStop, existing.options.firstTime, existing.options.stackCount, top));
+        existing.setIcon(pinIcon(existing.options.firstStop, existing.options.firstTime, existing.options.stackCount, top, existing.options.splitKind));
         existing.setZIndexOffset(1000 * existing.options.stackCount + (kindOf(s) === 'D' ? 1 : 0));
         keys.forEach(function (key) { pickupMarkers.set(key, existing); });
         return;
       }
       var openedStopId = null;
       var firstTime = sched && sched.items[i].arrive;
-      var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime) }).bindPopup(function () {
+      var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, 0, null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
         return popupFor(active || s);
       }, {
@@ -2403,6 +2413,7 @@
       mk.options.stopId = s.id;
       mk.options.firstStop = s;
       mk.options.firstTime = firstTime;
+      mk.options.splitKind = splitKind;
       mk.on('popupopen', function () {
         openedStopId = mk.options.stopId;
         photoStopId = openedStopId;
