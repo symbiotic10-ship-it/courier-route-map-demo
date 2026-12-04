@@ -2024,15 +2024,10 @@
   }
 
   function overlappingStops(stop) {
-    if (!RL.hasCoords(stop)) return [];
-    var point = map.latLngToLayerPoint([stop.lat, stop.lon]);
-    var address = String(stop.label || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    var marker = markerById[stop.id];
+    if (!marker) return [];
     return state.stops.filter(function (candidate) {
-      if (!RL.hasCoords(candidate)) return false;
-      if (address && kindOf(candidate) === kindOf(stop) &&
-          String(candidate.label || '').trim().replace(/\s+/g, ' ').toLowerCase() === address) return true;
-      var other = map.latLngToLayerPoint([candidate.lat, candidate.lon]);
-      return Math.abs(point.x - other.x) < 24 && Math.abs(point.y - other.y) < 24;
+      return markerById[candidate.id] === marker;
     });
   }
 
@@ -2050,13 +2045,6 @@
 
   function overlappingStopPicker(stop) {
     var nearby = overlappingStops(stop);
-    var linked = stop.jobId && kindOf(stop) === 'P' ? state.stops.filter(function (candidate) {
-      return candidate.jobId === stop.jobId && candidate.tag !== 'R' && candidate.tag !== 'H' &&
-        kindOf(candidate) === 'D' && RL.hasCoords(candidate);
-    }) : [];
-    if (linked.length > 1) linked.forEach(function (candidate) {
-      if (!nearby.some(function (item) { return item.id === candidate.id; })) nearby.push(candidate);
-    });
     if (nearby.length < 2) return null;
     var picker = document.createElement('div');
     picker.className = 'overlapping-stops';
@@ -2091,14 +2079,22 @@
         option.type = 'button';
         option.value = candidate.id;
         option.className = 'overlapping-stop-option';
-        option.textContent = optionText(candidate, true);
+        option.textContent = optionText(candidate, false);
         option.setAttribute('role', 'menuitem');
         option.setAttribute('aria-current', candidate.id === stop.id ? 'true' : 'false');
         option.addEventListener('click', function (clickEvent) {
           clickEvent.stopPropagation();
           closeOverlappingStopMenu();
-          map.closePopup();
-          reopenPopup(candidate.id);
+          var marker = markerById[candidate.id];
+          var popup = marker && marker.getPopup();
+          if (!marker || !popup || !marker.isPopupOpen()) {
+            reopenPopup(candidate.id);
+            return;
+          }
+          marker.options.stopId = candidate.id;
+          photoStopId = candidate.id;
+          popup.setContent(popupFor(candidate));
+          if (nativePhotos) updateGoodsPhotoButton();
         });
         menu.appendChild(option);
       });
@@ -3912,6 +3908,7 @@
       }
       save();
       renderAll();
+      if (added && state.stops.some(RL.hasCoords)) fitAll();
       toast('Added ' + added + ' of ' + (ready.length - reused) + ' stop' + (ready.length - reused === 1 ? '' : 's') + '.');
       reset();
       scrollToBatch();

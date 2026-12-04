@@ -202,12 +202,12 @@ test('one pickup serving three drop-offs shows MP3 without duplicating stops', (
   assert.equal(context.markerById.pickup.options.icon.count, 2);
 });
 
-test('multi-drop picker lists the pickup and linked deliveries', () => {
+test('shared MD picker stays on its marker and swaps the editable stop in place', () => {
   const stops = [
-    { id: 'pickup', jobId: 'job', kind: 'P', tag: 'SC', lat: -32, lon: 115 },
-    { id: 'drop-1', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.1, lon: 115 },
-    { id: 'drop-2', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.2, lon: 115 },
-    { id: 'drop-3', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.3, lon: 115 }
+    { id: 'drop-1', jobId: 'one', jobName: 'Job 1', kind: 'D', tag: 'SC', num: 2, lat: -32, lon: 115 },
+    { id: 'drop-2', jobId: 'two', jobName: 'Job 2', kind: 'D', tag: 'SC', num: 3, lat: -32, lon: 115 },
+    { id: 'drop-3', jobId: 'three', jobName: 'Job 3', kind: 'D', tag: 'SC', num: 4, lat: -32, lon: 115 },
+    { id: 'pickup', jobId: 'one', kind: 'P', tag: 'SC', num: 1, lat: -32, lon: 115 }
   ];
   const body = { children: [], appendChild(child) { child.parentNode = this; this.children.push(child); }, removeChild(child) { this.children = this.children.filter(item => item !== child); } };
   const element = () => ({
@@ -217,15 +217,24 @@ test('multi-drop picker lists the pickup and linked deliveries', () => {
     getBoundingClientRect() { return { left: 20, top: 20, bottom: 56, width: 220, height: 120 }; },
     addEventListener(name, handler) { this.listeners[name] = handler; }
   });
-  let selected;
-  let closed = 0;
+  let reopened;
+  let content;
+  const popup = { setContent(value) { content = value; } };
+  const mdMarker = { options: { stopId: 'drop-1' }, getPopup: () => popup, isPopupOpen: () => true };
   const context = {
     state: { stops },
     RL: { hasCoords: stop => Number.isFinite(stop.lat) && Number.isFinite(stop.lon) },
     kindOf: stop => stop.kind,
-    map: { latLngToLayerPoint: ([lat, lon]) => ({ x: lon * 1000, y: lat * 1000 }), closePopup() { closed++; } },
+    markerById: {
+      'drop-1': mdMarker, 'drop-2': mdMarker, 'drop-3': mdMarker,
+      pickup: {}
+    },
+    map: {},
     openEntryFor: () => null,
-    reopenPopup: id => { selected = id; },
+    reopenPopup: id => { reopened = id; },
+    popupFor: stop => stop.id,
+    photoStopId: null,
+    nativePhotos: false,
     window: { innerWidth: 390, innerHeight: 844 },
     document: { createElement: element, body, addEventListener() {} }
   };
@@ -234,8 +243,11 @@ test('multi-drop picker lists the pickup and linked deliveries', () => {
   const picker = context.overlappingStopPicker(stops[0]);
   picker.children[1].listeners.click({ stopPropagation() {} });
   const menu = body.children[0];
-  assert.deepEqual(menu.children.map(option => option.value), ['pickup', 'drop-1', 'drop-2', 'drop-3']);
+  assert.deepEqual(menu.children.map(option => option.value), ['drop-1', 'drop-2', 'drop-3']);
+  assert.equal(menu.children[2].textContent, '#4 SC Dropoff | Job 3');
   menu.children[2].listeners.click({ stopPropagation() {} });
-  assert.equal(closed, 1);
-  assert.equal(selected, 'drop-2');
+  assert.equal(mdMarker.options.stopId, 'drop-3');
+  assert.equal(context.photoStopId, 'drop-3');
+  assert.equal(content, 'drop-3');
+  assert.equal(reopened, undefined);
 });
