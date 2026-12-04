@@ -2101,7 +2101,10 @@
 
   function overlappingStopPicker(stop, selectedStop) {
     var nearby = overlappingStops(stop);
-    if (nearby.length < 2) return null;
+    if (kindOf(stop) === 'P') {
+      nearby = nearby.filter(function (candidate) { return kindOf(candidate) === 'D'; });
+      if (nearby.length < 2) return null;
+    } else if (nearby.length < 2) return null;
     selectedStop = selectedStop || stop;
     var picker = document.createElement('div');
     picker.className = 'overlapping-stops';

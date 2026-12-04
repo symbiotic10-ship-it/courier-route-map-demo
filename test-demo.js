@@ -213,7 +213,8 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
     { id: 'drop-1', jobId: 'one', jobName: 'Job 1', kind: 'D', tag: 'SC', num: 2, lat: -32, lon: 115 },
     { id: 'drop-2', jobId: 'two', jobName: 'Job 2', kind: 'D', tag: 'SC', num: 3, lat: -32, lon: 115 },
     { id: 'drop-3', jobId: 'three', jobName: 'Job 3', kind: 'D', tag: 'SC', num: 4, lat: -32, lon: 115 },
-    { id: 'pickup', jobId: 'one', kind: 'P', tag: 'SC', num: 1, lat: -32, lon: 115 }
+    { id: 'pickup', jobId: 'one', kind: 'P', tag: 'SC', num: 1, lat: -32, lon: 115 },
+    { id: 'drop-4', jobId: 'one', kind: 'D', tag: 'SC', num: 5, lat: -32.2, lon: 115 }
   ];
   const body = { children: [], appendChild(child) { child.parentNode = this; this.children.push(child); }, removeChild(child) { this.children = this.children.filter(item => item !== child); } };
   const element = () => ({
@@ -267,11 +268,11 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   assert.equal(reopened, undefined);
   const mpPicker = context.overlappingStopPicker(stops[3]);
   mpPicker.children[1].listeners.click({ stopPropagation() {} });
-  assert.deepEqual(mpPicker.children[2].children.map(option => option.value), ['pickup', 'drop-1']);
+  assert.deepEqual(mpPicker.children[2].children.map(option => option.value), ['drop-1', 'drop-4']);
   mpPicker.children[2].children[1].listeners.click({ stopPropagation() {} });
-  assert.equal(pickupMarker.options.stopId, 'drop-1');
+  assert.equal(pickupMarker.options.stopId, 'drop-4');
   assert.equal(pickupMarker.options.pickerStopId, 'pickup');
-  assert.equal(pickupMarker.icon.number, 2);
-  assert.equal(content, 'drop-1');
+  assert.equal(pickupMarker.icon.number, 5);
+  assert.equal(content, 'drop-4');
   assert.equal(reopened, undefined);
 });
