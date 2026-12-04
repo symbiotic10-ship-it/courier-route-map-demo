@@ -726,6 +726,10 @@
         note: 'Paid per delivery with an active-time minimum. You pay your own fuel.',
         v: { mode: 'job', base: '32.00', 'base-gst': 'inclusive', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '7.5' }
       },
+      pizza: {
+        blank: true,
+        note: 'Pizza delivery pay varies between hourly wages and per-delivery rates. Enter the rates supplied by the employer.'
+      },
       taxi: {
         note: 'Passenger fares (GST registered from $1): flag fall plus per-km, then your share (50/50 cab split). Sample rates, check your platform.',
         v: { mode: 'manual', base: '5.00', 'base-gst': 'inclusive', 'contractor-share': '50', distance: '2.10', gst: 'yes', 'fuel-price': '2.08', 'fuel-use': '6.5' }
@@ -751,8 +755,14 @@
       form.querySelectorAll('.expense-fields input, .expense-fields select').forEach(function (field) {
         if (!field.id || field.id.indexOf('pay-company-') === 0) return;
         var key = field.id.slice(4);
-        field.value = Object.prototype.hasOwnProperty.call(preset.v, key) ? preset.v[key] : '';
+        field.value = preset.v && Object.prototype.hasOwnProperty.call(preset.v, key) ? preset.v[key] : '';
       });
+      if (preset.blank) {
+        $('pay-preset').value = id;
+        sampleRates = false;
+        presetNote.textContent = 'No sample rates loaded. ' + preset.note;
+        return true;
+      }
       var defaultPercents = { SC: '100', SH: '135.14', EX: '115', EC: '124.92', ESW: '129.28', EH: '168.92', VC: '175.08', E1V: '328.38', SHT: '136.64', SHV: '135.14', S1T: '292.79', S1V: '262.76', EHT: '170.72', EHV: '168.92', E1T: '365.92' };
       Object.keys(defaultPercents).forEach(function (code) {
         var box = $('pay-rate-percent-' + code);
