@@ -2071,20 +2071,9 @@
   function overlappingStops(stop) {
     var marker = markerById[stop.id];
     if (!marker) return [];
-    var nearby = state.stops.filter(function (candidate) {
+    return state.stops.filter(function (candidate) {
       return markerById[candidate.id] === marker;
     });
-    if (kindOf(stop) !== 'P') return nearby;
-    var linked = [];
-    nearby.forEach(function (pickup) {
-      if (kindOf(pickup) !== 'P' || !pickup.jobId) return;
-      state.stops.forEach(function (candidate) {
-        if (candidate.jobId === pickup.jobId && kindOf(candidate) === 'D' && nearby.indexOf(candidate) < 0 && linked.indexOf(candidate) < 0) {
-          linked.push(candidate);
-        }
-      });
-    });
-    return nearby.concat(linked);
   }
 
   var activeOverlappingStopMenu = null;
@@ -2099,10 +2088,9 @@
     activeOverlappingStopToggle = null;
   }
 
-  function overlappingStopPicker(stop, selectedStop) {
+  function overlappingStopPicker(stop) {
     var nearby = overlappingStops(stop);
     if (nearby.length < 2) return null;
-    selectedStop = selectedStop || stop;
     var picker = document.createElement('div');
     picker.className = 'overlapping-stops';
     var count = document.createElement('span');
@@ -2120,7 +2108,7 @@
         (openEntryFor(candidate.id) ? ' | Arrived' : '') +
         (includeAddress ? ' | ' + candidate.label : '');
     }
-    toggle.textContent = optionText(selectedStop, false);
+    toggle.textContent = optionText(stop, false);
     toggle.addEventListener('click', function (event) {
       event.stopPropagation();
       if (activeOverlappingStopToggle === toggle) {
@@ -2138,20 +2126,19 @@
         option.className = 'overlapping-stop-option';
         option.textContent = optionText(candidate, false);
         option.setAttribute('role', 'menuitem');
-        option.setAttribute('aria-current', candidate.id === selectedStop.id ? 'true' : 'false');
+        option.setAttribute('aria-current', candidate.id === stop.id ? 'true' : 'false');
         option.addEventListener('click', function (clickEvent) {
           clickEvent.stopPropagation();
           closeOverlappingStopMenu();
-          var marker = markerById[stop.id];
+          var marker = markerById[candidate.id];
           var popup = marker && marker.getPopup();
           if (!marker || !popup || !marker.isPopupOpen()) {
-            reopenPopup(stop.id);
+            reopenPopup(candidate.id);
             return;
           }
           marker.options.stopId = candidate.id;
-          marker.options.pickerStopId = stop.id;
           photoStopId = candidate.id;
-          popup.setContent(popupFor(candidate, stop));
+          popup.setContent(popupFor(candidate));
           if (nativePhotos) updateGoodsPhotoButton();
         });
         menu.appendChild(option);
@@ -2248,9 +2235,9 @@
     return typeof cents === 'number' && isFinite(cents) ? 'Est. A$' + (cents / 100).toFixed(2) : '';
   }
 
-  function popupFor(s, pickerStop) {
+  function popupFor(s) {
     var box = document.createElement('div');
-    var picker = overlappingStopPicker(pickerStop || s, s);
+    var picker = overlappingStopPicker(s);
     if (picker) box.appendChild(picker);
     var more = document.createElement('details');
     more.className = 'popup-more';
@@ -2538,8 +2525,7 @@
       markerNums[s.id] = ++markerSeq;
       var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, pickupCount > 1 ? s.tag : null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
-        var pickerStop = state.stops.find(function (stop) { return stop.id === mk.options.pickerStopId; });
-        return popupFor(active || s, pickerStop || active || s);
+        return popupFor(active || s);
       }, {
         autoPan: false,
         closeButton: false,
@@ -2547,7 +2533,6 @@
         className: 'stop-marker-popup'
       }).addTo(markers);
       mk.options.stopId = s.id;
-      mk.options.pickerStopId = s.id;
       mk.options.firstStop = s;
       mk.options.firstTime = firstTime;
       mk.options.splitKind = splitKind;

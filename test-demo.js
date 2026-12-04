@@ -251,7 +251,4 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   assert.equal(context.photoStopId, 'drop-3');
   assert.equal(content, 'drop-3');
   assert.equal(reopened, undefined);
-  const mpPicker = context.overlappingStopPicker(stops[3]);
-  mpPicker.children[1].listeners.click({ stopPropagation() {} });
-  assert.deepEqual(mpPicker.children[2].children.map(option => option.value), ['pickup', 'drop-1']);
 });
