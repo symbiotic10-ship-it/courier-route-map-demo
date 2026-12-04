@@ -2071,9 +2071,20 @@
   function overlappingStops(stop) {
     var marker = markerById[stop.id];
     if (!marker) return [];
-    return state.stops.filter(function (candidate) {
+    var nearby = state.stops.filter(function (candidate) {
       return markerById[candidate.id] === marker;
     });
+    if (kindOf(stop) !== 'P') return nearby;
+    var linked = [];
+    nearby.forEach(function (pickup) {
+      if (kindOf(pickup) !== 'P' || !pickup.jobId) return;
+      state.stops.forEach(function (candidate) {
+        if (candidate.jobId === pickup.jobId && kindOf(candidate) === 'D' && nearby.indexOf(candidate) < 0 && linked.indexOf(candidate) < 0) {
+          linked.push(candidate);
+        }
+      });
+    });
+    return nearby.concat(linked);
   }
 
   var activeOverlappingStopMenu = null;
@@ -2088,9 +2099,10 @@
     activeOverlappingStopToggle = null;
   }
 
-  function overlappingStopPicker(stop) {
+  function overlappingStopPicker(stop, selectedStop) {
     var nearby = overlappingStops(stop);
     if (nearby.length < 2) return null;
+    selectedStop = selectedStop || stop;
     var picker = document.createElement('div');
     picker.className = 'overlapping-stops';
     var count = document.createElement('span');
@@ -2108,7 +2120,7 @@
         (openEntryFor(candidate.id) ? ' | Arrived' : '') +
         (includeAddress ? ' | ' + candidate.label : '');
     }
-    toggle.textContent = optionText(stop, false);
+    toggle.textContent = optionText(selectedStop, false);
     toggle.addEventListener('click', function (event) {
       event.stopPropagation();
       if (activeOverlappingStopToggle === toggle) {
@@ -2126,19 +2138,24 @@
         option.className = 'overlapping-stop-option';
         option.textContent = optionText(candidate, false);
         option.setAttribute('role', 'menuitem');
-        option.setAttribute('aria-current', candidate.id === stop.id ? 'true' : 'false');
+        option.setAttribute('aria-current', candidate.id === selectedStop.id ? 'true' : 'false');
         option.addEventListener('click', function (clickEvent) {
           clickEvent.stopPropagation();
           closeOverlappingStopMenu();
-          var marker = markerById[candidate.id];
+          var marker = markerById[stop.id];
           var popup = marker && marker.getPopup();
           if (!marker || !popup || !marker.isPopupOpen()) {
-            reopenPopup(candidate.id);
+            reopenPopup(stop.id);
             return;
           }
           marker.options.stopId = candidate.id;
+          marker.options.pickerStopId = stop.id;
           photoStopId = candidate.id;
-          popup.setContent(popupFor(candidate));
+          if (marker.options.firstStop && marker.setIcon) {
+            markerNums[marker.options.firstStop.id] = candidate.num;
+            marker.setIcon(pinIcon(marker.options.firstStop, marker.options.firstTime, marker.options.stackCount, marker.options.stackTag, marker.options.splitKind));
+          }
+          popup.setContent(popupFor(candidate, stop));
           if (nativePhotos) updateGoodsPhotoButton();
         });
         menu.appendChild(option);
@@ -2235,9 +2252,9 @@
     return typeof cents === 'number' && isFinite(cents) ? 'Est. A$' + (cents / 100).toFixed(2) : '';
   }
 
-  function popupFor(s) {
+  function popupFor(s, pickerStop) {
     var box = document.createElement('div');
-    var picker = overlappingStopPicker(s);
+    var picker = overlappingStopPicker(pickerStop || s, s);
     if (picker) box.appendChild(picker);
     var more = document.createElement('details');
     more.className = 'popup-more';
@@ -2522,10 +2539,12 @@
       }
       var openedStopId = null;
       var firstTime = sched && sched.items[i].arrive;
-      markerNums[s.id] = ++markerSeq;
+      markerSeq++;
+      markerNums[s.id] = s.num == null ? markerSeq : s.num;
       var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, pickupCount > 1 ? s.tag : null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
-        return popupFor(active || s);
+        var pickerStop = state.stops.find(function (stop) { return stop.id === mk.options.pickerStopId; });
+        return popupFor(active || s, pickerStop || active || s);
       }, {
         autoPan: false,
         closeButton: false,
@@ -2533,10 +2552,12 @@
         className: 'stop-marker-popup'
       }).addTo(markers);
       mk.options.stopId = s.id;
+      mk.options.pickerStopId = s.id;
       mk.options.firstStop = s;
       mk.options.firstTime = firstTime;
       mk.options.splitKind = splitKind;
       mk.options.stackCount = pickupCount - 1;
+      mk.options.stackTag = pickupCount > 1 ? s.tag : null;
       if (pickupCount > 1) mk.setZIndexOffset(1000 * (pickupCount - 1));
       mk.on('popupopen', function () {
         openedStopId = mk.options.stopId;
@@ -5711,7 +5732,15 @@
           var refreshHint = document.createElement('div');
           refreshHint.className = 'demo-location-hint demo-refresh-hint';
           refreshHint.setAttribute('role', 'status');
-          refreshHint.textContent = 'Press Ctrl+R to refresh for the latest demo updates.';
+          var updated = new Date(document.lastModified);
+          var today = new Date();
+          var updatedWhen = updated.getDate() === today.getDate() &&
+            updated.getMonth() === today.getMonth() &&
+            updated.getFullYear() === today.getFullYear()
+            ? 'today at ' + updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+            : updated.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) +
+              ' at ' + updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          refreshHint.textContent = 'Last update ' + updatedWhen + '. Press Ctrl+R to refresh.';
           document.body.appendChild(refreshHint);
           setTimeout(function () {
             if (refreshHint.parentNode) refreshHint.parentNode.removeChild(refreshHint);

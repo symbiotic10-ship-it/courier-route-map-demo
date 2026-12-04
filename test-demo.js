@@ -57,6 +57,11 @@ test('empty demo and real routes keep their existing storage', () => {
   assert.equal(loadDemo('?demo=30', { [fresh.key]: saved }).state.stops[0].id, 'kept');
 });
 
+test('demo refresh reminder shows the deployed update date and time', () => {
+  assert.match(app, /new Date\(document\.lastModified\)/);
+  assert.match(app, /Last update ' \+ updatedWhen \+ '\. Press Ctrl\+R to refresh\.'/);
+});
+
 test('fresh 30-stop sample sorts through Fremantle before finishing south', () => {
   const saved = JSON.stringify({ stops: [{ id: 'my-edited-demo' }] });
   const result = loadDemo('?demo=30', { 'crm.demo7.30': saved });
@@ -222,14 +227,22 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   let content;
   const popup = { setContent(value) { content = value; } };
   const mdMarker = { options: { stopId: 'drop-1' }, getPopup: () => popup, isPopupOpen: () => true };
+  const pickupMarker = {
+    options: { stopId: 'pickup', pickerStopId: 'pickup', firstStop: stops[3], firstTime: null, stackCount: 0, stackTag: null, splitKind: 'P' },
+    getPopup: () => popup,
+    isPopupOpen: () => true,
+    setIcon(icon) { this.icon = icon; }
+  };
   const context = {
     state: { stops },
     RL: { hasCoords: stop => Number.isFinite(stop.lat) && Number.isFinite(stop.lon) },
     kindOf: stop => stop.kind,
     markerById: {
       'drop-1': mdMarker, 'drop-2': mdMarker, 'drop-3': mdMarker,
-      pickup: {}
+      pickup: pickupMarker
     },
+    markerNums: {},
+    pinIcon: stop => ({ number: context.markerNums[stop.id] }),
     map: {},
     openEntryFor: () => null,
     reopenPopup: id => { reopened = id; },
@@ -250,5 +263,14 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   assert.equal(mdMarker.options.stopId, 'drop-3');
   assert.equal(context.photoStopId, 'drop-3');
   assert.equal(content, 'drop-3');
+  assert.equal(reopened, undefined);
+  const mpPicker = context.overlappingStopPicker(stops[3]);
+  mpPicker.children[1].listeners.click({ stopPropagation() {} });
+  assert.deepEqual(mpPicker.children[2].children.map(option => option.value), ['pickup', 'drop-1']);
+  mpPicker.children[2].children[1].listeners.click({ stopPropagation() {} });
+  assert.equal(pickupMarker.options.stopId, 'drop-1');
+  assert.equal(pickupMarker.options.pickerStopId, 'pickup');
+  assert.equal(pickupMarker.icon.number, 2);
+  assert.equal(content, 'drop-1');
   assert.equal(reopened, undefined);
 });
