@@ -702,9 +702,9 @@ div.stop-price { margin: 0; }
 #driver-fatigue { position: absolute; top: 0; left: calc(100vw - 20px); transform: translateX(-100%); z-index: 1100; width: max-content; }
 /* Size Fatigue to Pay log without changing the Pay log button. */
 #driver-fatigue::before { content: "Pay log"; display: block; min-height: 34px; padding: 0 16px; font-size: 14px; font-weight: 700; white-space: nowrap; visibility: hidden; }
-#map-pay-actions #btn-driver-fatigue { position: absolute; top: 0; left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 0; border-radius: 0; background: #1769c2; color: #fff; font-size: 14px; font-weight: 700; }
-#map-pay-actions #btn-driver-fatigue::before { content: ""; flex: 0 0 12px; }
-#driver-fatigue-current { flex: 0 0 12px; min-width: 12px; width: auto; height: auto; align-self: stretch; border-radius: 0; background: #2eae5b; }
+#map-pay-actions #btn-driver-fatigue { position: absolute; top: 0; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 0; min-height: 34px; padding: 0 14px 0 0; border-radius: 0; background: #1769c2; color: #fff; font-size: 14px; font-weight: 700; }
+#map-pay-actions #btn-driver-fatigue::before { content: none; }
+#driver-fatigue-current { position: absolute; top: 0; right: 0; bottom: 0; width: 12px; height: auto; border-radius: 0; background: #2eae5b; }
 #driver-fatigue-current[data-level="1"], #driver-fatigue-popup button[data-fatigue-level="1"]::before { background: #2eae5b; }
 #driver-fatigue-current[data-level="2"], #driver-fatigue-popup button[data-fatigue-level="2"]::before { background: #83bd3f; }
 #driver-fatigue-current[data-level="3"], #driver-fatigue-popup button[data-fatigue-level="3"]::before { background: #e6bd25; }
