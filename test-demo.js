@@ -209,10 +209,12 @@ test('multi-drop picker lists the pickup and linked deliveries', () => {
     { id: 'drop-2', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.2, lon: 115 },
     { id: 'drop-3', jobId: 'job', kind: 'D', tag: 'SC', lat: -32.3, lon: 115 }
   ];
+  const body = { children: [], appendChild(child) { child.parentNode = this; this.children.push(child); }, removeChild(child) { this.children = this.children.filter(item => item !== child); } };
   const element = () => ({
-    children: [], listeners: {},
-    appendChild(child) { this.children.push(child); },
-    setAttribute() {},
+    children: [], listeners: {}, style: {},
+    appendChild(child) { this.children.push(child); child.parentNode = this; },
+    setAttribute(name, value) { this[name] = value; },
+    getBoundingClientRect() { return { left: 20, top: 20, bottom: 56, width: 220, height: 120 }; },
     addEventListener(name, handler) { this.listeners[name] = handler; }
   });
   let selected;
@@ -224,14 +226,16 @@ test('multi-drop picker lists the pickup and linked deliveries', () => {
     map: { latLngToLayerPoint: ([lat, lon]) => ({ x: lon * 1000, y: lat * 1000 }), closePopup() { closed++; } },
     openEntryFor: () => null,
     reopenPopup: id => { selected = id; },
-    document: { createElement: element }
+    window: { innerWidth: 390, innerHeight: 844 },
+    document: { createElement: element, body, addEventListener() {} }
   };
   vm.runInNewContext(app.slice(app.indexOf('  function overlappingStops('),
     app.indexOf('  function popupNotesButton(')), context);
-  const select = context.overlappingStopPicker(stops[0]).children[0];
-  assert.deepEqual(select.children.map(option => option.value), ['pickup', 'drop-1', 'drop-2', 'drop-3']);
-  select.value = 'drop-2';
-  select.listeners.change();
+  const picker = context.overlappingStopPicker(stops[0]);
+  picker.children[1].listeners.click({ stopPropagation() {} });
+  const menu = body.children[0];
+  assert.deepEqual(menu.children.map(option => option.value), ['pickup', 'drop-1', 'drop-2', 'drop-3']);
+  menu.children[2].listeners.click({ stopPropagation() {} });
   assert.equal(closed, 1);
   assert.equal(selected, 'drop-2');
 });

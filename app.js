@@ -1964,9 +1964,10 @@
       tries++;
       if (mk || tries >= 20) {
         clearInterval(timer);
-        if (mk && !mk.isPopupOpen()) {
+        if (mk) {
           mk.options.stopId = id;
-          mk.openPopup();
+          if (mk.isPopupOpen()) mk.closePopup();
+          setTimeout(function () { mk.openPopup(); }, 0);
         }
       }
     }, 100);
@@ -2035,6 +2036,18 @@
     });
   }
 
+  var activeOverlappingStopMenu = null;
+  var activeOverlappingStopToggle = null;
+
+  function closeOverlappingStopMenu() {
+    if (activeOverlappingStopMenu && activeOverlappingStopMenu.parentNode) {
+      activeOverlappingStopMenu.parentNode.removeChild(activeOverlappingStopMenu);
+    }
+    if (activeOverlappingStopToggle) activeOverlappingStopToggle.setAttribute('aria-expanded', 'false');
+    activeOverlappingStopMenu = null;
+    activeOverlappingStopToggle = null;
+  }
+
   function overlappingStopPicker(stop) {
     var nearby = overlappingStops(stop);
     var linked = stop.jobId && kindOf(stop) === 'P' ? state.stops.filter(function (candidate) {
@@ -2045,27 +2058,66 @@
       if (!nearby.some(function (item) { return item.id === candidate.id; })) nearby.push(candidate);
     });
     if (nearby.length < 2) return null;
-    var label = document.createElement('label');
-    label.className = 'overlapping-stops';
-    label.textContent = nearby.length + ' stops';
-    var select = document.createElement('select');
-    select.setAttribute('aria-label', 'Choose overlapping stop to edit');
-    nearby.forEach(function (candidate) {
-      var option = document.createElement('option');
-      option.value = candidate.id;
-      option.selected = candidate.id === stop.id;
-      option.textContent = (candidate.num == null ? 'No order' : '#' + candidate.num) +
+    var picker = document.createElement('div');
+    picker.className = 'overlapping-stops';
+    var count = document.createElement('span');
+    count.textContent = nearby.length + ' stops';
+    picker.appendChild(count);
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'overlapping-stop-toggle';
+    toggle.setAttribute('aria-haspopup', 'menu');
+    toggle.setAttribute('aria-expanded', 'false');
+    function optionText(candidate, includeAddress) {
+      return (candidate.num == null ? 'No order' : '#' + candidate.num) +
         ' ' + candidate.tag + ' ' + (kindOf(candidate) === 'P' ? 'Pickup' : 'Dropoff') +
-        (candidate.jobId ? ' | ' + candidate.jobName : '') +
-        (openEntryFor(candidate.id) ? ' | Arrived' : '') + ' | ' + candidate.label;
-      select.appendChild(option);
+        (candidate.jobName ? ' | ' + candidate.jobName : '') +
+        (openEntryFor(candidate.id) ? ' | Arrived' : '') +
+        (includeAddress ? ' | ' + candidate.label : '');
+    }
+    toggle.textContent = optionText(stop, false);
+    toggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (activeOverlappingStopToggle === toggle) {
+        closeOverlappingStopMenu();
+        return;
+      }
+      closeOverlappingStopMenu();
+      var menu = document.createElement('div');
+      menu.className = 'overlapping-stop-menu';
+      menu.setAttribute('role', 'menu');
+      nearby.forEach(function (candidate) {
+        var option = document.createElement('button');
+        option.type = 'button';
+        option.value = candidate.id;
+        option.className = 'overlapping-stop-option';
+        option.textContent = optionText(candidate, true);
+        option.setAttribute('role', 'menuitem');
+        option.setAttribute('aria-current', candidate.id === stop.id ? 'true' : 'false');
+        option.addEventListener('click', function (clickEvent) {
+          clickEvent.stopPropagation();
+          closeOverlappingStopMenu();
+          map.closePopup();
+          reopenPopup(candidate.id);
+        });
+        menu.appendChild(option);
+      });
+      document.body.appendChild(menu);
+      activeOverlappingStopMenu = menu;
+      activeOverlappingStopToggle = toggle;
+      toggle.setAttribute('aria-expanded', 'true');
+      var toggleRect = toggle.getBoundingClientRect();
+      menu.style.minWidth = Math.round(toggleRect.width) + 'px';
+      var menuRect = menu.getBoundingClientRect();
+      var left = Math.max(8, Math.min(toggleRect.left, window.innerWidth - menuRect.width - 8));
+      var top = toggleRect.bottom + 4;
+      if (top + menuRect.height > window.innerHeight - 8) top = Math.max(8, toggleRect.top - menuRect.height - 4);
+      menu.style.left = Math.round(left) + 'px';
+      menu.style.top = Math.round(top) + 'px';
+      document.addEventListener('click', closeOverlappingStopMenu, { once: true });
     });
-    select.addEventListener('change', function () {
-      map.closePopup();
-      reopenPopup(select.value);
-    });
-    label.appendChild(select);
-    return label;
+    picker.appendChild(toggle);
+    return picker;
   }
 
   function popupNotesButton(address) {
@@ -5810,6 +5862,7 @@ window.addEventListener('orientationchange', refreshMapSize);
     }, 120);
   });
   map.on('popupclose', function (e) {
+    closeOverlappingStopMenu();
     popupIsOpen = false;
     if (openMapPopup === e.popup) openMapPopup = null;
     popupClosedAt = Date.now();
