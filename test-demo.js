@@ -60,6 +60,7 @@ test('empty demo and real routes keep their existing storage', () => {
 test('demo refresh reminder shows the deployed update date and time', () => {
   assert.match(app, /new Date\(document\.lastModified\)/);
   assert.match(app, /Last update ' \+ updatedWhen \+ '\. Press Ctrl\+R to refresh\.'/);
+  assert.match(app, /if \(refreshHint\.parentNode\) refreshHint\.parentNode\.removeChild\(refreshHint\);\s*\}, 7000\)/);
 });
 
 test('fresh 30-stop sample sorts through Fremantle before finishing south', () => {

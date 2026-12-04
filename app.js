@@ -5744,7 +5744,7 @@
           document.body.appendChild(refreshHint);
           setTimeout(function () {
             if (refreshHint.parentNode) refreshHint.parentNode.removeChild(refreshHint);
-          }, 5000);
+          }, 7000);
         }, 150);
       }
       document.addEventListener('click', dismissHint, { once: true });
