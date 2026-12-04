@@ -2543,7 +2543,7 @@
       var openedStopId = null;
       var firstTime = sched && sched.items[i].arrive;
       markerSeq++;
-      markerNums[s.id] = s.num == null ? markerSeq : s.num;
+      markerNums[s.id] = markerSeq;
       var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, pickupCount > 1 ? s.tag : null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
         var pickerStop = state.stops.find(function (stop) { return stop.id === mk.options.pickerStopId; });
