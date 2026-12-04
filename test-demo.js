@@ -213,6 +213,7 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   const element = () => ({
     children: [], listeners: {}, style: {},
     appendChild(child) { this.children.push(child); child.parentNode = this; },
+    removeChild(child) { this.children = this.children.filter(item => item !== child); },
     setAttribute(name, value) { this[name] = value; },
     getBoundingClientRect() { return { left: 20, top: 20, bottom: 56, width: 220, height: 120 }; },
     addEventListener(name, handler) { this.listeners[name] = handler; }
@@ -242,7 +243,7 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
     app.indexOf('  function popupNotesButton(')), context);
   const picker = context.overlappingStopPicker(stops[0]);
   picker.children[1].listeners.click({ stopPropagation() {} });
-  const menu = body.children[0];
+  const menu = picker.children[2];
   assert.deepEqual(menu.children.map(option => option.value), ['drop-1', 'drop-2', 'drop-3']);
   assert.equal(menu.children[2].textContent, '#4 SC Dropoff | Job 3');
   menu.children[2].listeners.click({ stopPropagation() {} });
@@ -250,4 +251,7 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   assert.equal(context.photoStopId, 'drop-3');
   assert.equal(content, 'drop-3');
   assert.equal(reopened, undefined);
+  const mpPicker = context.overlappingStopPicker(stops[3]);
+  mpPicker.children[1].listeners.click({ stopPropagation() {} });
+  assert.deepEqual(mpPicker.children[2].children.map(option => option.value), ['pickup', 'drop-1']);
 });

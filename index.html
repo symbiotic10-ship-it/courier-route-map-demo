@@ -177,8 +177,14 @@
         <button id="pay-settings-help" type="button">Driver pay instructions</button>
         <p class="note">Leave unknown fields blank. The map can show a rough per-job base estimate, not confirmed pay. Full pay calculations are not connected yet.</p>
         <form id="pay-settings-form">
-          <label>Start with a sample rate (optional)
-            <select id="pay-preset">
+          <div id="pay-preset-picker">
+            <span class="pay-preset-caption">Start with a sample rate (optional)</span>
+            <button id="pay-preset-toggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pay-preset-menu">
+              <span id="pay-preset-label">Choose the closest match</span>
+              <span class="pay-preset-arrow" aria-hidden="true">&#9660;</span>
+            </button>
+            <div id="pay-preset-menu" role="listbox" hidden></div>
+            <select id="pay-preset" hidden>
               <option value="">Choose the closest match</option>
               <option value="courier">Courier Van / Ute (own ABN, paid per job)</option>
               <option value="parcel">Parcel Run (paid per drop / parcel)</option>
@@ -189,7 +195,7 @@
               <option value="pizza">Pizza Delivery Driver</option>
               <option value="taxi">Rideshare or Taxi (UberX / DiDi / 50-50 cab)</option>
             </select>
-          </label>
+          </div>
           <p id="pay-preset-note" class="note">Pick the closest match to test the app. You can change any number later.</p>
           <div class="expense-fields">
             <label>Pay mode

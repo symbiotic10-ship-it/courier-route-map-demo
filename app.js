@@ -698,6 +698,48 @@
     $('pay-settings-form').addEventListener('input', function (event) {
       if (event.target && event.target.id !== 'pay-preset') sampleRates = false;
     });
+    var presetSelect = $('pay-preset');
+    var presetToggle = $('pay-preset-toggle');
+    var presetMenu = $('pay-preset-menu');
+    function syncPresetLabel() {
+      if (!presetToggle || !presetMenu) return;
+      var selectedText = 'Choose the closest match';
+      Array.prototype.forEach.call(presetSelect.options, function (option) {
+        if (option.value === presetSelect.value) selectedText = option.textContent;
+      });
+      $('pay-preset-label').textContent = selectedText;
+    }
+    function closePresetMenu() {
+      if (!presetToggle || !presetMenu) return;
+      presetMenu.hidden = true;
+      presetToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (presetToggle && presetMenu) {
+      Array.prototype.forEach.call(presetSelect.options, function (option) {
+        if (!option.value) return;
+        var choice = document.createElement('button');
+        choice.type = 'button';
+        choice.setAttribute('role', 'option');
+        choice.setAttribute('data-pay-preset', option.value);
+        choice.textContent = option.textContent;
+        choice.addEventListener('click', function () {
+          presetSelect.value = option.value;
+          presetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          closePresetMenu();
+          presetToggle.focus();
+        });
+        presetMenu.appendChild(choice);
+      });
+      presetToggle.addEventListener('click', function () {
+        var opening = presetMenu.hidden;
+        presetMenu.hidden = !opening;
+        presetToggle.setAttribute('aria-expanded', String(opening));
+      });
+      document.addEventListener('click', function (event) {
+        if (!$('pay-preset-picker').contains(event.target)) closePresetMenu();
+      });
+      syncPresetLabel();
+    }
     var PAY_PRESETS = {
       courier: {
         note: 'For subcontractors at courier companies or local fleets. You pay your own fuel.',
@@ -759,6 +801,7 @@
       });
       if (preset.blank) {
         $('pay-preset').value = id;
+        syncPresetLabel();
         sampleRates = false;
         presetNote.textContent = 'No sample rates loaded. ' + preset.note;
         return true;
@@ -771,12 +814,14 @@
       if ($('pay-estimate-base').value === '') $('pay-estimate-base').value = $('pay-base').value || '20.00';
       if ($('pay-surcharge-type').value === '') $('pay-surcharge-type').value = 'none';
       $('pay-preset').value = id;
+      syncPresetLabel();
       sampleRates = true;
       presetNote.textContent = 'Sample rates loaded (unverified examples, not your pay). ' + preset.note + ' Change any box to match your company, then tap Save pay settings.';
       return true;
     }
     $('pay-preset').addEventListener('change', function () {
       if (!applyPreset(this.value)) this.value = '';
+      syncPresetLabel();
     });
     var quickList = $('map-pay-quick-list');
     if (quickList) {
@@ -2026,9 +2071,20 @@
   function overlappingStops(stop) {
     var marker = markerById[stop.id];
     if (!marker) return [];
-    return state.stops.filter(function (candidate) {
+    var nearby = state.stops.filter(function (candidate) {
       return markerById[candidate.id] === marker;
     });
+    if (kindOf(stop) !== 'P') return nearby;
+    var linked = [];
+    nearby.forEach(function (pickup) {
+      if (kindOf(pickup) !== 'P' || !pickup.jobId) return;
+      state.stops.forEach(function (candidate) {
+        if (candidate.jobId === pickup.jobId && kindOf(candidate) === 'D' && nearby.indexOf(candidate) < 0 && linked.indexOf(candidate) < 0) {
+          linked.push(candidate);
+        }
+      });
+    });
+    return nearby.concat(linked);
   }
 
   var activeOverlappingStopMenu = null;
@@ -2043,9 +2099,10 @@
     activeOverlappingStopToggle = null;
   }
 
-  function overlappingStopPicker(stop) {
+  function overlappingStopPicker(stop, selectedStop) {
     var nearby = overlappingStops(stop);
     if (nearby.length < 2) return null;
+    selectedStop = selectedStop || stop;
     var picker = document.createElement('div');
     picker.className = 'overlapping-stops';
     var count = document.createElement('span');
@@ -2063,7 +2120,7 @@
         (openEntryFor(candidate.id) ? ' | Arrived' : '') +
         (includeAddress ? ' | ' + candidate.label : '');
     }
-    toggle.textContent = optionText(stop, false);
+    toggle.textContent = optionText(selectedStop, false);
     toggle.addEventListener('click', function (event) {
       event.stopPropagation();
       if (activeOverlappingStopToggle === toggle) {
@@ -2081,35 +2138,28 @@
         option.className = 'overlapping-stop-option';
         option.textContent = optionText(candidate, false);
         option.setAttribute('role', 'menuitem');
-        option.setAttribute('aria-current', candidate.id === stop.id ? 'true' : 'false');
+        option.setAttribute('aria-current', candidate.id === selectedStop.id ? 'true' : 'false');
         option.addEventListener('click', function (clickEvent) {
           clickEvent.stopPropagation();
           closeOverlappingStopMenu();
-          var marker = markerById[candidate.id];
+          var marker = markerById[stop.id];
           var popup = marker && marker.getPopup();
           if (!marker || !popup || !marker.isPopupOpen()) {
-            reopenPopup(candidate.id);
+            reopenPopup(stop.id);
             return;
           }
           marker.options.stopId = candidate.id;
+          marker.options.pickerStopId = stop.id;
           photoStopId = candidate.id;
-          popup.setContent(popupFor(candidate));
+          popup.setContent(popupFor(candidate, stop));
           if (nativePhotos) updateGoodsPhotoButton();
         });
         menu.appendChild(option);
       });
-      document.body.appendChild(menu);
+      picker.appendChild(menu);
       activeOverlappingStopMenu = menu;
       activeOverlappingStopToggle = toggle;
       toggle.setAttribute('aria-expanded', 'true');
-      var toggleRect = toggle.getBoundingClientRect();
-      menu.style.minWidth = Math.round(toggleRect.width) + 'px';
-      var menuRect = menu.getBoundingClientRect();
-      var left = Math.max(8, Math.min(toggleRect.left, window.innerWidth - menuRect.width - 8));
-      var top = toggleRect.bottom + 4;
-      if (top + menuRect.height > window.innerHeight - 8) top = Math.max(8, toggleRect.top - menuRect.height - 4);
-      menu.style.left = Math.round(left) + 'px';
-      menu.style.top = Math.round(top) + 'px';
       document.addEventListener('click', closeOverlappingStopMenu, { once: true });
     });
     picker.appendChild(toggle);
@@ -2198,9 +2248,9 @@
     return typeof cents === 'number' && isFinite(cents) ? 'Est. A$' + (cents / 100).toFixed(2) : '';
   }
 
-  function popupFor(s) {
+  function popupFor(s, pickerStop) {
     var box = document.createElement('div');
-    var picker = overlappingStopPicker(s);
+    var picker = overlappingStopPicker(pickerStop || s, s);
     if (picker) box.appendChild(picker);
     var more = document.createElement('details');
     more.className = 'popup-more';
@@ -2488,7 +2538,8 @@
       markerNums[s.id] = ++markerSeq;
       var mk = L.marker([s.lat, s.lon], { icon: pinIcon(s, firstTime, pickupCount - 1, pickupCount > 1 ? s.tag : null, splitKind) }).bindPopup(function () {
         var active = state.stops.find(function (stop) { return stop.id === mk.options.stopId; });
-        return popupFor(active || s);
+        var pickerStop = state.stops.find(function (stop) { return stop.id === mk.options.pickerStopId; });
+        return popupFor(active || s, pickerStop || active || s);
       }, {
         autoPan: false,
         closeButton: false,
@@ -2496,6 +2547,7 @@
         className: 'stop-marker-popup'
       }).addTo(markers);
       mk.options.stopId = s.id;
+      mk.options.pickerStopId = s.id;
       mk.options.firstStop = s;
       mk.options.firstTime = firstTime;
       mk.options.splitKind = splitKind;
