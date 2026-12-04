@@ -116,6 +116,8 @@ input, select, textarea {
 #contact-menu summary { font-size: 16px; font-weight: 700; cursor: pointer; }
 #contact-menu, #notes-settings, #pay-settings, #settings { flex: 1 1 100%; box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 #contact-menu input, #contact-menu select, #pay-settings input, #pay-settings select, #pay-settings textarea, #settings input, #notes-settings input, #pay-settings label { max-width: 100%; box-sizing: border-box; min-width: 0; }
+#pay-settings label { font-weight: 700; color: #111; }
+#pay-settings label input, #pay-settings label select, #pay-settings label textarea { font-weight: 400; }
 #pay-settings .expense-fields > *, #pay-settings .note { min-width: 0; overflow-wrap: anywhere; }
 #pay-settings, #settings { padding: 8px; border: 1px solid var(--line); background: var(--card); }
 #settings button { margin: 6px 8px 6px 0; }
