@@ -113,7 +113,7 @@ input, select, textarea {
 .road-help { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; background: var(--accent); color: #fff; text-decoration: none; }
 .road-help:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #contact-menu { flex: 1 1 100%; padding: 8px; border: 1px solid var(--line); background: var(--card); }
-#contact-menu summary { font-weight: 700; cursor: pointer; }
+#contact-menu summary { font-size: 16px; font-weight: 700; cursor: pointer; }
 #contact-menu, #notes-settings, #pay-settings, #settings { flex: 1 1 100%; box-sizing: border-box; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 #contact-menu input, #contact-menu select, #pay-settings input, #pay-settings select, #pay-settings textarea, #settings input, #notes-settings input, #pay-settings label { max-width: 100%; box-sizing: border-box; min-width: 0; }
 #pay-settings .expense-fields > *, #pay-settings .note { min-width: 0; overflow-wrap: anywhere; }
@@ -137,7 +137,7 @@ input, select, textarea {
 #weather { padding: 8px 12px; border-radius: 12px; border-left: 5px solid var(--muted); background: rgba(128,128,128,.12); }
 #weather b { color: var(--text); font-size: 15px; }
 #weather.wx-sun { border-color: #f5a623; background: rgba(245,166,35,.18); }
-#settings > summary, #pay-settings > summary { font-weight: 700; }
+#settings > summary, #pay-settings > summary { font-size: 16px; font-weight: 700; }
 #weather.wx-clear { border-color: #5b6bd6; background: rgba(91,107,214,.18); }
 #weather.wx-cloud { border-color: #8a97a8; background: rgba(138,151,168,.2); }
 #weather.wx-rain { border-color: #2f8fe0; background: rgba(47,143,224,.2); }
