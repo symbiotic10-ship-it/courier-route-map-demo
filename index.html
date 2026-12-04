@@ -187,8 +187,8 @@
             <select id="pay-preset" hidden>
               <option value="">Choose the closest match</option>
               <option value="courier">Courier Van / Ute (own ABN, paid per job)</option>
-              <option value="parcel">Parcel Run (paid per drop / parcel)</option>
               <option value="truck">Owner-Driver Truck (% of job / any tonne)</option>
+              <option value="parcel">Parcel Run (paid per drop / parcel)</option>
               <option value="company">Company Driver (wages / fleet)</option>
               <option value="amazon">Amazon Flex (4-hour delivery block)</option>
               <option value="uber">Uber Eats / DoorDash (food &amp; grocery app)</option>
@@ -216,8 +216,11 @@
             <label>Does the base rate include GST?
               <select id="pay-base-gst"><option value="">Not sure / not set</option><option value="exclusive">Before GST</option><option value="inclusive">Includes GST</option></select>
             </label>
-            <label>Price linked jobs by the Capital WA distance sheet (pickup to drop-off km)?
-              <select id="pay-use-reckoner"><option value="">No (use the percent rates below)</option><option value="yes">Yes (Capital WA sheet, 1-50 km)</option><option value="no">No</option></select>
+            <label>Price linked jobs by your company's distance sheet (pickup to drop-off km)?
+              <select id="pay-use-reckoner"><option value="">No (use the percent rates below)</option><option value="yes">Yes (use my distance sheet below)</option><option value="no">No</option></select>
+            </label>
+            <label>My distance sheet: one line per km, e.g. "1, 6.66" (km, A$ price at the SC rate). Other codes use their percent rate below.
+              <textarea id="pay-sheet" rows="6" spellcheck="false" placeholder="1, 6.66&#10;2, 6.66&#10;3, 6.66"></textarea>
             </label>
             <label>Default contractor share of company job price (%)
               <input id="pay-contractor-share" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="e.g. 50">

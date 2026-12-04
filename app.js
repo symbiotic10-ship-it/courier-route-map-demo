@@ -312,7 +312,7 @@
             'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76',
             'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92' };
     var addedFields = Object.keys(rateDefaults).concat(['estimate-base', 'base-gst', 'detention-gst', 'deduction-admin',
-      'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst', 'use-reckoner']);
+      'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst', 'use-reckoner', 'sheet']);
     var fields = ['mode', 'base', 'contractor-share', 'heavy-type', 'heavy', 'distance', 'surcharge-type', 'surcharge', 'weekly-cap', 'cap-gst', 'gst', 'fuel-price', 'fuel-use', 'company-email', 'company-phone'].concat(addedFields);
     var choices = {
       mode: ['', 'job', 'fixed', 'hourly', 'manual'],
@@ -548,10 +548,33 @@
         }
       });
     })();
+    function parseSheet(text) {
+      var found = {};
+      var max = 0;
+      var lines = String(text).split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line) continue;
+        var m = /^(\d{1,3})\s*[,;:=\s]\s*(?:A?\$)?\s*(\d+(?:\.\d{1,2})?)$/.exec(line);
+        if (!m || +m[1] < 1) return null;
+        found[+m[1]] = Math.round(parseFloat(m[2]) * 100);
+        if (+m[1] > max) max = +m[1];
+      }
+      if (!max) return [];
+      if (found[1] === undefined || max < 2) return null;
+      var rows = [];
+      var last = 0;
+      for (var k = 1; k <= max; k++) {
+        if (found[k] !== undefined) last = found[k];
+        rows.push(last);
+      }
+      return rows;
+    }
     function valid(data) {
       return data && data.version === 1 && fields.every(function (name) {
         var value = data[name];
         if (typeof value !== 'string') return false;
+        if (name === 'sheet') return parseSheet(value) !== null;
         if (choices[name]) return choices[name].indexOf(value) !== -1;
         if (name === 'company-email') return validEmail(value);
         if (name === 'company-phone') return validPhone(value);
@@ -652,7 +675,25 @@
         display.textContent = 'Estimate unavailable: ' + error.message;
       }
     };
-    function withReckoner(s) { return s && window.PayReckoner ? Object.assign({}, s, { reckoner: window.PayReckoner }, DEMO !== undefined ? { 'use-reckoner': s.sample === true ? 'no' : 'yes' } : {}) : s; }
+    function demoSheet() {
+      var sc = window.PayReckoner && window.PayReckoner.codes && window.PayReckoner.codes.SC;
+      return sc ? sc.map(function (c, i) { return (i + 1) + ', ' + (c / 100).toFixed(2); }).join('\n') : '';
+    }
+    if (DEMO !== undefined && $('pay-sheet') && !$('pay-sheet').value) $('pay-sheet').value = demoSheet();
+    function withReckoner(s) {
+      if (!s) return s;
+      var text = s.sheet || (DEMO !== undefined ? demoSheet() : '');
+      var rows = parseSheet(text);
+      if (!rows || rows.length < 2) return s;
+      var codes = {};
+      Object.keys(rateDefaults).forEach(function (name) {
+        var code = name.replace('rate-percent-', '');
+        var pct = Number(s[name]);
+        if (code === 'SC' && !(pct > 0)) pct = 100;
+        if (pct > 0) codes[code] = rows.map(function (c) { return Math.round(c * pct / 100); });
+      });
+      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } }, DEMO !== undefined ? { 'use-reckoner': 'yes' } : {});
+    }
     function payUsed() {
       if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
       return typeof PAY_PRESETS !== 'undefined' && PAY_PRESETS.courier ? withReckoner(Object.assign({ version: 1, sample: true }, PAY_PRESETS.courier.v)) : null;

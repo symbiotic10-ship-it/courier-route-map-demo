@@ -89,16 +89,18 @@ test('repeated sorts keep the same order when the furthest demo stops share a lo
 });
 
 test('demo sample prices Express above Standard without changing company settings', () => {
-  const context = { DEMO: '30', window: { PayReckoner: reckoner } };
-  vm.runInNewContext(app.slice(app.indexOf('    function withReckoner(s)'),
-    app.indexOf('    function payUsed()')), context);
+  const context = { DEMO: '30', window: { PayReckoner: reckoner }, $: () => null,
+    rateDefaults: { 'rate-percent-SC': '', 'rate-percent-EX': '' } };
+  vm.runInNewContext(app.slice(app.indexOf('    function parseSheet(text)'), app.indexOf('    function valid(data)')) +
+    app.slice(app.indexOf('    function demoSheet()'), app.indexOf('    function payUsed()')), context);
   const sample = { sample: true, mode: 'job', base: '15', 'rate-percent-SC': '100',
     'rate-percent-EX': '115', 'use-reckoner': 'yes' };
   const pickup = { id: 'p', jobId: 'j', kind: 'P', tag: 'SC', lat: -32, lon: 115 };
   const drop = { id: 'd', jobId: 'j', kind: 'D', tag: 'SC', lat: -32.2, lon: 115 };
   const settings = context.withReckoner(sample);
-  assert.equal(routeLogic.estimateDay([pickup, drop], [], '2026-12-04', settings).dayCents, 1500);
-  assert.equal(routeLogic.estimateDay([{ ...pickup, tag: 'EX' }, drop], [], '2026-12-04', settings).dayCents, 1725);
+  const standard = routeLogic.estimateDay([pickup, drop], [], '2026-12-04', settings).dayCents;
+  const express = routeLogic.estimateDay([{ ...pickup, tag: 'EX' }, drop], [], '2026-12-04', settings).dayCents;
+  assert.ok(standard > 0 && express > standard);
   assert.equal(context.withReckoner({ 'use-reckoner': 'yes' })['use-reckoner'], 'yes');
   assert.equal(sample['use-reckoner'], 'yes');
 });

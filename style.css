@@ -913,3 +913,5 @@ button, .popup-actions a, .popup-go, .row .meta .contact, #map .leaflet-bar a,
 
 #btn-hide-ui { position: absolute !important; left: 50%; top: 0; transform: translateX(-50%); min-height: 22px !important; width: 44px; padding: 0 !important; font-size: 12px; line-height: 1; background: rgba(30,30,30,.75); color: #fff; border: 1px solid #fff; border-radius: 0 0 12px 12px; }
 #app.ui-hidden > :not(#map):not(#map-top-actions), #app.ui-hidden #btn-wide, #app.ui-hidden #panel { display: none !important; }
+
+#pay-sheet { display: block; width: 100%; font: inherit; font-weight: 400; color: #111; padding: 8px; box-sizing: border-box; }
