@@ -5718,9 +5718,20 @@
       document.body.appendChild(hint);
       var hintTimer = setTimeout(dismissHint, 12000);
       function dismissHint() {
+        if (!hint.parentNode) return;
         clearTimeout(hintTimer);
         document.removeEventListener('click', dismissHint);
         document.body.removeChild(hint);
+        setTimeout(function () {
+          var refreshHint = document.createElement('div');
+          refreshHint.className = 'demo-location-hint demo-refresh-hint';
+          refreshHint.setAttribute('role', 'status');
+          refreshHint.textContent = 'Press Ctrl+R to refresh for the latest demo updates.';
+          document.body.appendChild(refreshHint);
+          setTimeout(function () {
+            if (refreshHint.parentNode) refreshHint.parentNode.removeChild(refreshHint);
+          }, 5000);
+        }, 150);
       }
       document.addEventListener('click', dismissHint, { once: true });
     });
