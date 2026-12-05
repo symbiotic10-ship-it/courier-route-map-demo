@@ -116,7 +116,8 @@
         }
         if (DEMO === '30' && !isPickup && job === 4) pt = ['Spearwood', -32.100, 115.770];
         if (pt[0] === 'Dawesville') pt = ['Dawesville', -32.63433, 115.63798];
-        if (DEMO === '30') pt = [pt[0], -31.899 + (pt[1] + 31.899) * 0.6, 115.810 + (pt[2] - 115.810) * 0.6];
+        // Demo 30 stays north of Rockingham so the day is about 8 hours: far-south stops are pulled in and renamed.
+        if (DEMO === '30' && pt[1] < -32.28) pt = [pt[0] === 'Mandurah' ? 'Safety Bay' : pt[0] === 'Dawesville' ? 'Port Kennedy' : pt[0], -32.28 + (pt[1] + 32.28) * 0.15, 115.76 + (pt[2] - 115.76) * 0.15];
         var codes = ['SC', 'SHT', 'SHV', 'S1T', 'S1V', 'EHT', 'EHV', 'E1T', 'SC', 'EC'];
         base.stops.push({ id: 'demo' + i, tag: 'SC', payCode: codes[job % codes.length], jobId: 'demojob' + job, jobName: 'Job ' + (job + 1), kind: isPickup ? 'P' : 'D', label: (isPickup ? 'Pickup ' : 'Drop-off ') + (job + 1) + ', ' + pt[0] + ' WA', lat: pt[1], lon: pt[2], est: 5, num: i + 1 });
       }
