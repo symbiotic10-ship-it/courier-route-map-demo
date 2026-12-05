@@ -702,7 +702,7 @@
         if (code === 'SC' && !(pct > 0)) pct = 100;
         if (pct > 0) codes[code] = rows.map(function (c) { return Math.round(c * pct / 100); });
       });
-      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } }, DEMO !== undefined ? { 'use-reckoner': 'yes' } : {});
+      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } }, DEMO !== undefined && s.preset !== 'parcel' ? { 'use-reckoner': 'yes' } : {});
     }
     function payUsed() {
       if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
