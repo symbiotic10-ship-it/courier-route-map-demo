@@ -870,8 +870,8 @@
         v: { mode: 'hourly', base: '26.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
       },
       taxi: {
-        note: 'Passenger fares (GST registered from $1): flag fall plus per-km, then your share (50/50 cab split). Sample rates, check your platform.',
-        v: { mode: 'manual', base: '5.00', 'base-gst': 'inclusive', 'contractor-share': '50', distance: '2.10', gst: 'yes', 'fuel-price': '2.08', 'fuel-use': '6.5' }
+        note: 'Your share of passenger fares after the Uber/DiDi fee or 50/50 cab split, about A$33 an hour. You pay your own fuel.',
+        v: { mode: 'hourly', base: '33.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '6.5' }
       }
     };
     $('pay-ask-jump').addEventListener('click', function () {
