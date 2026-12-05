@@ -6046,6 +6046,13 @@ window.addEventListener('orientationchange', refreshMapSize);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloadedForUpdate = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController || reloadedForUpdate) return;
+        reloadedForUpdate = true;
+        window.location.reload();
+      });
       navigator.serviceWorker.register('sw.js').catch(function () { /* offline caching unavailable */ });
     });
   }
