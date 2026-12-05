@@ -866,15 +866,15 @@
         v: { mode: 'job', base: '10.00', 'base-gst': 'inclusive', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '7.5' }
       },
       pizza: {
-        note: 'Paid by the hour using your own car. You pay your own fuel. Delivery allowances are not added yet.',
+        note: 'Paid hourly plus per-delivery car allowance (Domino\'s, Pizza Hut & local pizzerias). You pay your own fuel.',
         v: { mode: 'hourly', base: '26.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
       },
       supermarket: {
-        note: 'Employed supermarket delivery driver (Coles / Woolworths EA wages). The company supplies the truck and fuel.',
+        note: 'Employed supermarket delivery driver (Coles / Woolworths EA wages, pre-tax). Company supplies refrigerated truck & fuel.',
         v: { mode: 'hourly', base: '33.50', gst: 'no' }
       },
       taxi: {
-        note: 'Your share of passenger fares after the Uber/DiDi fee or 50/50 cab split, about A$33 an hour. You pay your own fuel.',
+        note: 'Gross driver share after Uber/DiDi commission or 50/50 cab split (A$33/hr avg, pre-tax). You pay your own fuel.',
         v: { mode: 'hourly', base: '33.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '6.5' }
       }
     };
@@ -924,7 +924,7 @@
       var preset = $('pay-preset').value;
       var truck = preset.indexOf('truck') === 0 || (preset === '' && truckFields.some(function (name) { return $('pay-' + name).value !== ''; }));
       $('pay-truck-rates').hidden = !truck;
-      $('pay-courier-rates').hidden = truck;
+      $('pay-courier-rates').hidden = truck || ['company', 'amazon', 'uber', 'pizza', 'taxi', 'supermarket'].indexOf(preset) !== -1;
     }
     $('pay-preset').addEventListener('change', function () {
       if (!applyPreset(this.value)) this.value = '';
