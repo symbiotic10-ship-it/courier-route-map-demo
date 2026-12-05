@@ -604,6 +604,7 @@
         fields.forEach(function (name) { $('pay-' + name).value = data[name]; });
         savedEstimateSettings = data;
         sampleRates = data.sample === true;
+        if (data.preset) $('pay-preset').value = data.preset;
       }
     } catch (error) {
       status.textContent = 'Could not read pay settings. They have not been changed; saving is disabled.';
@@ -621,6 +622,7 @@
         return;
       }
       if (sampleRates) data.sample = true;
+      if ($('pay-preset').value) data.preset = $('pay-preset').value;
       try {
         localStorage.setItem(key, JSON.stringify(data));
         savedEstimateSettings = data;
@@ -641,6 +643,7 @@
       payBoxOpen = !payBoxOpen;
       refreshPayEstimate();
     });
+    var PRESET_TAGS = { courier: 'Courier', truck: 'Truck % of job', truck2: 'Light 2-4T', truckheavy: 'Heavy 8-12T', truckhourly: 'Hourly Truck', truckemployee: 'Company Truck', trucklinehaul: 'Linehaul km', truckday: 'Day Rate', truckhiab: 'HIAB Hourly', parcel: 'Parcel', company: 'Company Driver', amazon: 'Amazon Flex', uber: 'Uber Eats', pizza: 'Pizza', taxi: 'Rideshare' };
     refreshPayEstimate = function () {
       var display = $('map-pay-status');
       delete display.dataset.collapsed;
@@ -659,15 +662,20 @@
       }
       try {
         var day = resolveLogDay(state.logDate, Date.now());
-        var total = RL.estimateDay(state.stops, state.log, day, settingsUsed);
+        var plannedMs = 0;
+        if (settingsUsed.mode === 'hourly' && day === dayKey(Date.now())) {
+          plannedMs = Math.max(0, RL.schedule(state.stops, startPoint(), Date.now(), state.speed).end - Date.now());
+        }
+        var total = RL.estimateDay(state.stops, state.log, day, settingsUsed, plannedMs);
+        var presetTag = PRESET_TAGS[settingsUsed.preset];
         function amount(cents, known, missing) {
           var text = known || !missing ? 'A$' + (cents / 100).toFixed(2) : 'unavailable';
           return missing ? text + ' (' + missing + ' need review)' : text;
         }
         var lines = 'Estimate' + (day !== dayKey(Date.now()) ? ' (' + day + ')' : '') + ' - base only' +
-          (settingsUsed.sample === true ? ' (Sample estimate)' : '') +
+          (presetTag ? ' (' + presetTag + ')' : settingsUsed.sample === true ? ' (Sample estimate)' : '') +
           '\nCompleted: ' + amount(total.completedCents, total.completedKnown, total.completedMissing) +
-          '\nDay total: ' + amount(total.dayCents, total.dayKnown, total.dayMissing) +
+          (total.planned ? '\nEst. day total (planned route time): ' : '\nDay total: ') + amount(total.dayCents, total.dayKnown, total.dayMissing) +
           (total.reviewNotes && total.reviewNotes.length ? '\nReview: ' + total.reviewNotes.slice(0, 3).join('; ') : '') +
           (savedEstimateSettings ? '' : '\nSample rates. Choose your driver type (Courier Van / Ute etc.) in Driver / pay rates, then Save.');
         display.dataset.full = lines;

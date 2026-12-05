@@ -196,7 +196,7 @@
 
   // Hourly = rate x time on site/route; fixed = one amount per shift;
   // manual = fare per trip (flag fall + per-km) x your share.
-  function estimateTimed(stops, entries, day, settings) {
+  function estimateTimed(stops, entries, day, settings, plannedMs) {
     function num(v) { var n = Number(v); return v !== '' && v != null && Number.isFinite(n) && n >= 0 ? n : null; }
     function work(s) { return s.tag !== 'R' && s.tag !== 'H' && s.tag !== 'F'; }
     var rate = num(settings.base);
@@ -217,7 +217,11 @@
       if (!todays.length && !active.length) return out;
       var done = todays.filter(function (e) { return e.outAt && !e.cancelled; });
       if (mode === 'fixed') { add(Math.round(rate * 100), done.length > 0); return out; }
-      if (!todays.length) return out;
+      if (!todays.length) {
+        // No check-in yet: estimate from the planned route time until the first check-in.
+        if (plannedMs > 0 && active.length) { add(Math.round(plannedMs / 3600000 * rate * 100), false); out.planned = true; }
+        return out;
+      }
       var start = Math.min.apply(null, todays.map(function (e) { return e.inAt; }));
       var end = Math.max.apply(null, todays.map(function (e) { return e.outAt || e.inAt; }));
       add(Math.round((end - start) / 3600000 * rate * 100), done.length > 0);
@@ -247,10 +251,10 @@
     return i <= n ? row[i - 1] : row[n - 1] + (i - n) * (row[n - 1] - row[n - 2]);
   }
 
-  function estimateDay(stops, entries, day, settings) {
+  function estimateDay(stops, entries, day, settings, plannedMs) {
     if (!Array.isArray(stops) || !Array.isArray(entries) || !settings) throw new Error('Estimate data is unavailable.');
     if (settings.mode === 'hourly' || settings.mode === 'fixed' || settings.mode === 'manual') {
-      return estimateTimed(stops, entries, day, settings);
+      return estimateTimed(stops, entries, day, settings, plannedMs);
     }
     var baseText = settings['estimate-base'] || (settings.mode === 'job' ? settings.base : '');
     if (baseText == null || baseText === '') throw new Error('Save an approximate per-job base rate in pay settings.');
