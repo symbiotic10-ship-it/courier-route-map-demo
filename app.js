@@ -674,7 +674,7 @@
           var text = known || !missing ? 'A$' + (cents / 100).toFixed(2) : 'unavailable';
           return missing ? text + ' (' + missing + ' need review)' : text;
         }
-        var lines = 'Estimate' + (day !== dayKey(Date.now()) ? ' (' + day + ')' : '') + ' - base only' +
+        var lines = 'Estimate' + (day !== dayKey(Date.now()) ? ' (' + day + ')' : '') + (settingsUsed.mode === 'job' ? ' - base only' : '') +
           (presetTag ? ' (' + presetTag + ')' : settingsUsed.sample === true ? ' (Sample estimate)' : '') +
           '\nCompleted: ' + amount(total.completedCents, total.completedKnown, total.completedMissing) +
           (total.planned ? '\nEst. day total (planned route time): ' : '\nDay total: ') + amount(total.dayCents, total.dayKnown, total.dayMissing) +
