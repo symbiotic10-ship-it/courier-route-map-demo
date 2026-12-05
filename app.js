@@ -645,7 +645,7 @@
       payBoxOpen = !payBoxOpen;
       refreshPayEstimate();
     });
-    var PRESET_TAGS = { courier: 'Courier', truck: 'Truck % of job', truck2: 'Light 2-4T', truckheavy: 'Heavy 8-12T', truckhourly: 'Hourly Truck', truckemployee: 'Company Truck', trucklinehaul: 'Linehaul km', truckday: 'Day Rate', truckhiab: 'HIAB Hourly', parcel: 'Parcel', company: 'Company Driver', amazon: 'Amazon Flex', uber: 'Uber Eats', pizza: 'Pizza', taxi: 'Rideshare' };
+    var PRESET_TAGS = { courier: 'Courier', truck: 'Truck % of job', truck2: 'Light 2-4T', truckheavy: 'Heavy 8-12T', truckhourly: 'Hourly Truck', truckemployee: 'Company Truck', trucklinehaul: 'Linehaul km', truckday: 'Day Rate', truckhiab: 'HIAB Hourly', parcel: 'Parcel', company: 'Company Driver', amazon: 'Amazon Flex', uber: 'Uber Eats', pizza: 'Pizza', taxi: 'Rideshare', supermarket: 'Coles / Woolworths' };
     refreshPayEstimate = function () {
       var display = $('map-pay-status');
       delete display.dataset.collapsed;
@@ -868,6 +868,10 @@
       pizza: {
         note: 'Paid by the hour using your own car. You pay your own fuel. Delivery allowances are not added yet.',
         v: { mode: 'hourly', base: '26.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
+      },
+      supermarket: {
+        note: 'Employed supermarket delivery driver (Coles / Woolworths EA wages). The company supplies the truck and fuel.',
+        v: { mode: 'hourly', base: '33.50', gst: 'no' }
       },
       taxi: {
         note: 'Your share of passenger fares after the Uber/DiDi fee or 50/50 cab split, about A$33 an hour. You pay your own fuel.',
