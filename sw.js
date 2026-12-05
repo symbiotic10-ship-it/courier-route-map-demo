@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE = 'crm-static-v463';
+var CACHE = 'crm-static-v464';
 var TILES = 'crm-tiles-v1';
 var MAX_TILES = 400;
 var ASSETS = [
@@ -32,7 +32,7 @@ var ASSETS = [
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); })
   );
 });
 
