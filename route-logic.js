@@ -225,6 +225,8 @@
       var start = Math.min.apply(null, todays.map(function (e) { return e.inAt; }));
       var end = Math.max.apply(null, todays.map(function (e) { return e.outAt || e.inAt; }));
       add(Math.round((end - start) / 3600000 * rate * 100), done.length > 0);
+      // Stops still to do: add the planned remaining route time so the day total is not just the time worked so far.
+      if (plannedMs > 0 && active.length) { out.dayCents += Math.round(plannedMs / 3600000 * rate * 100); out.planned = true; }
       return out;
     }
     var groups = new Map();
