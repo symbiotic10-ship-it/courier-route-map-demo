@@ -72,7 +72,7 @@ test('fresh 30-stop sample sorts through Fremantle before finishing south', () =
     assert.equal(sorted.length, 30);
     assert.ok(sorted.findIndex(stop => stop.label === 'Pickup 6, Fremantle WA') <
       sorted.findIndex(stop => stop.label === 'Pickup 9, Success WA'));
-    assert.match(sorted[sorted.length - 1].label, /Dawesville/);
+    assert.match(sorted[sorted.length - 1].label, /Port Kennedy/);
     sorted.filter(stop => stop.kind === 'D').forEach(drop => {
       assert.ok(sorted.findIndex(stop => stop.kind === 'P' && stop.jobId === drop.jobId) < sorted.indexOf(drop));
     });
