@@ -228,17 +228,17 @@ input, select, textarea {
 #summary-top { color: var(--muted); font-size: 12px !important; line-height: 1.25; margin: 0 0 8px; }
 #summary-top b { color: var(--text); }
 
-#order-list-toolbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 6px 0; background: var(--panel); }
-#order-list-toolbar-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-#order-list-close { min-height: 44px; }
-#order-list-tag-legend { display: grid; grid-template-columns: repeat(2, max-content); gap: 1px 8px; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 10px; line-height: 1.25; }
+#order-list-toolbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; padding: 2px 0; background: var(--panel); }
+#order-list-toolbar-actions { display: contents; }
+#order-list-close { min-height: 34px; padding: 4px 12px; font-size: 14px; margin-left: auto; }
+#order-list-tag-legend { order: 3; flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, max-content); justify-content: space-between; gap: 1px 8px; list-style: none; margin: 0; padding: 0; color: var(--muted); font-size: 10px; line-height: 1.25; }
 #order-list-tag-legend li { white-space: nowrap; }
 #order-list-tag-legend b { color: var(--text); }
 #list {
   list-style: none;
   margin: 8px 0;
   padding: 0;
-  max-height: 46vh;
+  max-height: 58vh;
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
