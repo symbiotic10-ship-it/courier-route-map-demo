@@ -677,7 +677,7 @@
           '\nCompleted: ' + amount(total.completedCents, total.completedKnown, total.completedMissing) +
           (total.planned ? '\nEst. day total (planned route time): ' : '\nDay total: ') + amount(total.dayCents, total.dayKnown, total.dayMissing) +
           (total.reviewNotes && total.reviewNotes.length ? '\nReview: ' + total.reviewNotes.slice(0, 3).join('; ') : '') +
-          (savedEstimateSettings ? '' : '\nUsing chosen preset. Change or customize in Set Pay, then Save.');
+          (savedEstimateSettings ? '' : '\nUsing your chosen driver type. Change the rates in Pay, then Save.');
         display.dataset.full = lines;
         if (!payBoxOpen) display.dataset.collapsed = '1';
         display.textContent = payBoxOpen ? lines + ' \u25B2' : lines.split('\n')[2] + (savedEstimateSettings ? '' : ' - tap here to set pay') + ' \u25BC';
