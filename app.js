@@ -796,7 +796,7 @@
     var PAY_PRESETS = {
       courier: {
         note: 'For subcontractors at courier companies or local fleets. You pay your own fuel.',
-        v: { mode: 'job', base: '15.00', 'estimate-base': '15.00', 'base-gst': 'exclusive', 'contractor-share': '70', 'heavy-type': 'flat', heavy: '10.00', distance: '1.10', 'surcharge-type': 'percent', surcharge: '14.22', 'cap-gst': '', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '10.5',
+        v: { mode: 'job', base: '15.00', 'estimate-base': '15.00', 'base-gst': 'exclusive', 'contractor-share': '70', 'heavy-type': 'flat', heavy: '10.00', distance: '1.10', 'surcharge-type': 'percent', surcharge: '13.5', 'cap-gst': '', gst: 'yes', 'fuel-price': '2.08', 'fuel-use': '10.5',
           'rate-percent-SC': '100', 'rate-percent-SH': '135.14', 'rate-percent-EX': '115', 'rate-percent-EC': '124.92', 'rate-percent-ESW': '129.28', 'rate-percent-EH': '168.92', 'rate-percent-VC': '175.08', 'rate-percent-E1V': '328.38',
                     'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76', 'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92', 'use-reckoner': 'yes',
           'detention-gst': 'exclusive', 'deduction-admin': '35.00', 'deduction-insurance': '45.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive' }
