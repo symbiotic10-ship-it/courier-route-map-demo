@@ -853,7 +853,7 @@
       },
       company: {
         note: 'Paid by the hour in a company van or truck. The company usually pays for fuel.',
-        v: { mode: 'hourly', base: '27.51', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '11.5' }
+        v: { mode: 'hourly', base: '32.00', gst: 'no' }
       },
       amazon: {
         note: 'Paid a set amount per shift using your own car or van and fuel.',
