@@ -801,6 +801,42 @@
           'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
           'free-load': '20', 'wait-rate': '1.35', 'wait-increment': '1' }
       },
+      truck2: {
+        note: 'Light rigid or 2T-4T tray/pantech doing metro point-to-point and tail-lift jobs.',
+        v: { mode: 'job', base: '55.00', 'estimate-base': '55.00', 'base-gst': 'exclusive', 'contractor-share': '72', 'heavy-type': 'flat', heavy: '15.00', distance: '1.85', 'surcharge-type': 'percent', surcharge: '15.5', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '14.5', 'detention-gst': 'exclusive', 'deduction-admin': '45.00', 'deduction-insurance': '90.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '15', 'wait-rate': '1.10', 'wait-increment': '1' }
+      },
+      truckhourly: {
+        note: 'Owner-driver truck paid by the hour, common for dedicated metro runs, multi-stop routes and site work. Sample is a mid-size rigid (4-6t).',
+        v: { mode: 'hourly', base: '95.00', 'estimate-base': '95.00', 'base-gst': 'exclusive', 'contractor-share': '100', 'heavy-type': 'flat', heavy: '0.00', distance: '2.40', 'surcharge-type': 'percent', surcharge: '18.5', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '22.0', 'detention-gst': 'exclusive', 'deduction-admin': '55.00', 'deduction-insurance': '115.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '0', 'wait-rate': '0.00', 'wait-increment': '15' }
+      },
+      truckemployee: {
+        note: 'PAYG employee driving a company-owned truck (MR/HR). Fuel, insurance and maintenance are covered by the employer.',
+        v: { mode: 'hourly', base: '38.50', 'estimate-base': '0.00', 'base-gst': 'exclusive', 'contractor-share': '100', 'heavy-type': 'flat', heavy: '0.00', distance: '0.00', 'surcharge-type': 'percent', surcharge: '0.0', gst: 'no', 'fuel-price': '2.15', 'fuel-use': '0.0', 'detention-gst': 'exclusive', 'deduction-admin': '0.00', 'deduction-insurance': '0.00', 'deduction-comms': '0.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '100', 'rate-percent-4T': '100', 'rate-percent-4T-TG': '100', 'rate-percent-6T': '100', 'rate-percent-8T': '105', 'rate-percent-12T': '110', 'rate-percent-HIAB': '115', 'rate-percent-SEMI': '120', 'rate-percent-AH': '150',
+          'free-load': '0', 'wait-rate': '0.00', 'wait-increment': '15' }
+      },
+      trucklinehaul: {
+        note: 'Owner-driver prime mover / semi-trailer paid per kilometre for regional and interstate runs.',
+        v: { mode: 'job', base: '2.85', 'estimate-base': '250.00', 'base-gst': 'exclusive', 'contractor-share': '82', 'heavy-type': 'flat', heavy: '50.00', distance: '2.85', 'surcharge-type': 'percent', surcharge: '24.0', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '44.0', 'detention-gst': 'exclusive', 'deduction-admin': '75.00', 'deduction-insurance': '240.00', 'deduction-comms': '20.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '60', 'wait-rate': '1.85', 'wait-increment': '15' }
+      },
+      truckday: {
+        note: 'Owner-driver truck paid a guaranteed daily shift rate for permanent multi-drop runs or dedicated client contracts. Sample is a mid-size rigid (4-6t).',
+        v: { mode: 'fixed', base: '620.00', 'estimate-base': '620.00', 'base-gst': 'exclusive', 'contractor-share': '100', 'heavy-type': 'flat', heavy: '0.00', distance: '2.10', 'surcharge-type': 'percent', surcharge: '18.5', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '22.0', 'detention-gst': 'exclusive', 'deduction-admin': '55.00', 'deduction-insurance': '115.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '30', 'wait-rate': '1.35', 'wait-increment': '15' }
+      },
+      truckhiab: {
+        note: 'Owner-driver truck-mounted crane (HIAB) paid hourly from depot to depot for building materials, machinery and site lifts.',
+        v: { mode: 'hourly', base: '145.00', 'estimate-base': '145.00', 'base-gst': 'exclusive', 'contractor-share': '80', 'heavy-type': 'flat', heavy: '0.00', distance: '3.20', 'surcharge-type': 'percent', surcharge: '22.0', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '32.0', 'detention-gst': 'exclusive', 'deduction-admin': '65.00', 'deduction-insurance': '185.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '0', 'wait-rate': '0.00', 'wait-increment': '15' }
+      },
       company: {
         note: 'Paid by the hour in a company van or truck. The company usually pays for fuel.',
         v: { mode: 'hourly', base: '27.51', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '11.5' }
@@ -854,7 +890,7 @@
       var defaultPercents = { SC: '100', SH: '135.14', EX: '115', EC: '124.92', ESW: '129.28', EH: '168.92', VC: '175.08', E1V: '328.38', SHT: '136.64', SHV: '135.14', S1T: '292.79', S1V: '262.76', EHT: '170.72', EHV: '168.92', E1T: '365.92' };
       Object.keys(defaultPercents).forEach(function (code) {
         var box = $('pay-rate-percent-' + code);
-        if (id !== 'truck' && box.value === '') box.value = defaultPercents[code];
+        if (id.indexOf('truck') !== 0 && box.value === '') box.value = defaultPercents[code];
       });
       if ($('pay-estimate-base').value === '') $('pay-estimate-base').value = $('pay-base').value || '20.00';
       if ($('pay-surcharge-type').value === '') $('pay-surcharge-type').value = 'none';
@@ -866,7 +902,7 @@
     }
     function syncPayGroups() {
       var preset = $('pay-preset').value;
-      var truck = preset === 'truck' || (preset === '' && truckFields.some(function (name) { return $('pay-' + name).value !== ''; }));
+      var truck = preset.indexOf('truck') === 0 || (preset === '' && truckFields.some(function (name) { return $('pay-' + name).value !== ''; }));
       $('pay-truck-rates').hidden = !truck;
       $('pay-courier-rates').hidden = truck;
     }
