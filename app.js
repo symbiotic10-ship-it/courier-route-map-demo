@@ -1624,9 +1624,16 @@
           });
         } else {
           var file = new File([data], name, { type: 'application/json' });
+          var shared = false;
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: 'CDMA route', text: instructions, files: [file] });
-          } else {
+            try {
+              await navigator.share({ title: 'CDMA route', text: instructions, files: [file] });
+              shared = true;
+            } catch (shareError) {
+              if (shareError.name !== 'NotAllowedError') throw shareError;
+            }
+          }
+          if (!shared) {
             var saved = await saveJsonFile(name, data);
             if (saved !== 'cancelled') toast('Route downloaded. Attach the .cdma.json file from Downloads to your email; on desktop, use Open route.');
           }
