@@ -801,7 +801,7 @@
       },
       parcel: {
         note: 'Paid per parcel delivered on a multi-drop run (AusPost contractors, Aramex, Sendle).',
-        v: { mode: 'job', base: '2.40', 'estimate-base': '2.40', 'base-gst': 'exclusive', 'contractor-share': '100', 'heavy-type': 'flat', heavy: '5.00', 'surcharge-type': 'percent', surcharge: '10', gst: 'yes', 'fuel-price': '2.58', 'fuel-use': '10.5', 'rate-percent-SC': '100', 'deduction-admin': '25.00', 'deduction-insurance': '40.00', 'deductions-gst': 'inclusive' }
+        v: { mode: 'job', base: '5.00', 'estimate-base': '5.00', 'base-gst': 'exclusive', 'contractor-share': '100', 'heavy-type': 'flat', heavy: '5.00', 'surcharge-type': 'percent', surcharge: '10', gst: 'yes', 'fuel-price': '2.58', 'fuel-use': '10.5', 'rate-percent-SC': '100', 'deduction-admin': '25.00', 'deduction-insurance': '40.00', 'deductions-gst': 'inclusive' }
       },
       truck: {
         note: 'Owner-driver truck paid per job, often as a share of the job price. Sample is a mid-size rigid (about 4-6t). Small trucks pay less and 8t+ trucks pay much more, so enter your own per-job rate.',
