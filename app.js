@@ -807,6 +807,12 @@
           'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
           'free-load': '15', 'wait-rate': '1.10', 'wait-increment': '1' }
       },
+      truckheavy: {
+        note: 'Owner-driver heavy rigid (8T-12T) paid per job for pallet, bulk and building-material runs.',
+        v: { mode: 'job', base: '140.00', 'estimate-base': '140.00', 'base-gst': 'exclusive', 'contractor-share': '78', 'heavy-type': 'flat', heavy: '30.00', distance: '2.80', 'surcharge-type': 'percent', surcharge: '20.0', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '30.0', 'detention-gst': 'exclusive', 'deduction-admin': '60.00', 'deduction-insurance': '160.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '30', 'wait-rate': '1.60', 'wait-increment': '15' }
+      },
       truckhourly: {
         note: 'Owner-driver truck paid by the hour, common for dedicated metro runs, multi-stop routes and site work. Sample is a mid-size rigid (4-6t).',
         v: { mode: 'hourly', base: '95.00', 'estimate-base': '95.00', 'base-gst': 'exclusive', 'contractor-share': '100', 'heavy-type': 'flat', heavy: '0.00', distance: '2.40', 'surcharge-type': 'percent', surcharge: '18.5', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '22.0', 'detention-gst': 'exclusive', 'deduction-admin': '55.00', 'deduction-insurance': '115.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
