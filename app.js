@@ -865,8 +865,8 @@
         v: { mode: 'job', base: '10.00', 'base-gst': 'inclusive', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '7.5' }
       },
       pizza: {
-        blank: true,
-        note: 'Pizza delivery pay varies between hourly wages and per-delivery rates. Enter the rates supplied by the employer.'
+        note: 'Paid by the hour using your own car. You pay your own fuel. Delivery allowances are not added yet.',
+        v: { mode: 'hourly', base: '26.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
       },
       taxi: {
         note: 'Passenger fares (GST registered from $1): flag fall plus per-km, then your share (50/50 cab split). Sample rates, check your platform.',
