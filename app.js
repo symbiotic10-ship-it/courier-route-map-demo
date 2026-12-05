@@ -5253,13 +5253,15 @@
   function showFeatureHelp(kind) {
     $('feature-help-pay').hidden = kind !== 'pay';
     $('feature-help-expenses').hidden = kind !== 'expenses';
-    $('feature-help-title').textContent = kind === 'pay' ? 'Driver pay instructions' : 'Fuel / Expenses instructions';
+    $('feature-help-guide').hidden = kind !== 'guide';
+    $('feature-help-title').textContent = kind === 'pay' ? 'Driver pay instructions' : kind === 'guide' ? 'Australian Driver & Courier Pay Guide (Weekly Gross Benchmarks)' : 'Fuel / Expenses instructions';
     $('feature-help-dialog').showModal();
     $('feature-help-body').scrollTop = 0;
     $('feature-help-title').focus();
   }
   $('pay-settings-help').addEventListener('click', function () { showFeatureHelp('pay'); });
   $('expense-help').addEventListener('click', function () { showFeatureHelp('expenses'); });
+  $('pay-guide-open').addEventListener('click', function () { showFeatureHelp('guide'); });
   $('feature-help-close').addEventListener('click', function () { $('feature-help-dialog').close(); });
   $('job-details-close').addEventListener('click', function () { $('job-details-dialog').close(); });
   function openLogDialog() {
