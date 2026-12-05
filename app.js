@@ -704,7 +704,9 @@
         if (code === 'SC' && !(pct > 0)) pct = 100;
         if (pct > 0) codes[code] = rows.map(function (c) { return Math.round(c * pct / 100); });
       });
-      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } }, DEMO !== undefined && s.preset !== 'parcel' && s.preset !== 'uber' ? { 'use-reckoner': 'yes' } : {});
+      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } },
+        DEMO !== undefined && s.preset !== 'parcel' && s.preset !== 'uber' &&
+        (!s.preset || s.preset.indexOf('truck') !== 0) ? { 'use-reckoner': 'yes' } : {});
     }
     function payUsed() {
       if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
@@ -939,7 +941,7 @@
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'quick-pay-btn';
-        button.textContent = option.textContent;
+        button.textContent = option.textContent.replace(/^\d+\.\s*/, '');
         button.addEventListener('click', function () {
           if (!applyPreset(option.value)) return;
           $('pay-settings-form').dispatchEvent(new Event('submit', { cancelable: true }));
@@ -1759,6 +1761,7 @@
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   function refreshMapSize() {
     map.invalidateSize({ pan: false });
+    window.requestAnimationFrame(function () { glLayer.getMaplibreMap().resize(); });
   }
   var glLayer = L.maplibreGL({
     style: OFM_STYLE,
@@ -2029,9 +2032,10 @@
     var kb = s.tag !== 'R' ? '<span class="pk">' + kindOf(s) + '</span>' : '';
     var bt = TAGS[topTag] || null;
     var stack = more > 0 ? '<span class="pmore"' + (bt ? ' style="background:' + bt.color + ';color:' + (bt.dark ? '#111' : '#fff') + '"' : '') + '>M' + kindOf(s) + (more + 1) + '</span>' : '';
+    var number = String(markerNums[s.id] != null ? markerNums[s.id] : s.num == null ? s.tag : s.num);
     return L.divIcon({
       className: '',
-      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><b class="pn">' + (markerNums[s.id] != null ? markerNums[s.id] : s.num == null ? s.tag : s.num) + '</b>' + kb + time + stack + '</div>',
+      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><svg class="pn" viewBox="0 0 20 20" role="img" aria-label="Marker ' + number + '"><text x="10" y="10" text-anchor="middle" dominant-baseline="central" textLength="' + Math.min(18, number.length * 7) + '" lengthAdjust="spacingAndGlyphs">' + number + '</text></svg>' + kb + time + stack + '</div>',
       iconSize: [24, 24],
       iconAnchor: [splitKind === 'P' ? 28 : splitKind === 'D' ? -4 : 12, 30],
       popupAnchor: [0, -30]
@@ -2121,7 +2125,7 @@
   });
 
   // Edits rebuild the markers, so the popup is opened again to let the driver keep editing.
-  function reopenPopup(id) {
+  function reopenPopup(id, selectedId) {
     var tries = 0;
     var timer = setInterval(function () {
       var mk = markerById[id];
@@ -2129,7 +2133,8 @@
       if (mk || tries >= 20) {
         clearInterval(timer);
         if (mk) {
-          mk.options.stopId = id;
+          mk.options.stopId = selectedId || id;
+          if (selectedId) mk.options.pickerStopId = id;
           if (mk.isPopupOpen()) mk.closePopup();
           setTimeout(function () { mk.openPopup(); }, 0);
         }
@@ -2137,13 +2142,13 @@
     }, 100);
   }
 
-  function numInput(s) {
+  function numInput(s, markerStop) {
     var n = document.createElement('input');
     n.type = 'text';
     n.placeholder = ' ';
     n.className = 'num-edit';
-    n.value = s.num;
-    n.setAttribute('aria-label', 'Stop number');
+    n.value = markerStop ? markerNums[markerStop.id] : s.num;
+    n.setAttribute('aria-label', markerStop ? 'Marker number' : 'Stop number');
     n.inputMode = 'numeric';
     n.pattern = '[0-9]*';
     n.maxLength = 3;
@@ -2153,6 +2158,29 @@
     // Commit on Enter or when leaving the box, so the spinner arrows do not rebuild the map and close the popup mid-edit.
     function commit() {
       var v = parseInt(n.value, 10);
+      if (markerStop) {
+        var current = markerNums[markerStop.id];
+        if (!(v >= 1)) { n.value = current; return; }
+        if (v === current) return;
+        var moved = RL.moveMarker(state.stops, markerNums, current, v);
+        if (!moved) {
+          n.value = current;
+          toast('Cannot move these stops together without changing pickup order or moving Home.');
+          return;
+        }
+        var group = moved.filter(function (stop) { return markerNums[stop.id] === current; });
+        group.forEach(function (stop) { stop.lock = true; stop.last = false; });
+        var end = moved.indexOf(group[group.length - 1]);
+        moved.slice(end + 1).forEach(function (stop) { if (stop.tag !== 'H') stop.lock = false; });
+        state.stops = moved.slice(0, end + 1).concat(RL.sortByTiers(moved.slice(end + 1), group[group.length - 1], true));
+        state.nextNum = RL.renumber(state.stops);
+        map.closePopup();
+        save();
+        renderAll();
+        if (markerNums[markerStop.id] !== v) toast('Marker number adjusted to ' + markerNums[markerStop.id] + ' to preserve the route order.');
+        reopenPopup(markerStop.id, s.id);
+        return;
+      }
       if (!(v >= 1)) { n.value = s.num; return; }
       if (v === s.num) return;
       // Move the stop to slot v, shift the others and renumber so no number repeats.
@@ -2273,10 +2301,6 @@
           marker.options.stopId = candidate.id;
           marker.options.pickerStopId = stop.id;
           photoStopId = candidate.id;
-          if (marker.options.firstStop && marker.setIcon) {
-            markerNums[marker.options.firstStop.id] = candidate.num;
-            marker.setIcon(pinIcon(marker.options.firstStop, marker.options.firstTime, marker.options.stackCount, marker.options.stackTag, marker.options.splitKind));
-          }
           popup.setContent(popupFor(candidate, stop));
           if (nativePhotos) updateGoodsPhotoButton();
         });
@@ -2387,9 +2411,9 @@
     moreBody.className = 'popup-more-body';
     var numRow = document.createElement('div');
     numRow.className = 'num-row';
-    numRow.appendChild(numInput(s));
+    numRow.appendChild(numInput(s, pickerStop || s));
     var numLbl = document.createElement('span');
-    numLbl.textContent = 'Edit stop number';
+    numLbl.textContent = 'Edit marker number';
     numRow.appendChild(numLbl);
     var typeBadge = document.createElement('b');
     typeBadge.className = 'popup-type';
@@ -2649,6 +2673,7 @@
       }
       if (existing) {
         markerById[s.id] = existing;
+        markerNums[s.id] = markerNums[existing.options.firstStop.id];
         existing.options.stackCount = (existing.options.stackCount || 0) + pickupCount;
         var rank = { VIP: 4, P: 3, EX: 2, SC: 1 };
         var top = existing.options.stackTag || existing.options.firstStop.tag;
@@ -5891,7 +5916,7 @@
       document.addEventListener('click', dismissHint, { once: true });
     });
   }
-  window.addEventListener('load', function () { map.invalidateSize(); });
+  window.addEventListener('load', refreshMapSize);
   function placeHideArrow() {
     var arrow = $('btn-hide-ui'), wide = $('btn-wide'), addUp = $('btn-addup'), box = $('map-top-actions');
     if (window.innerWidth >= 768) { arrow.style.left = ''; return; }

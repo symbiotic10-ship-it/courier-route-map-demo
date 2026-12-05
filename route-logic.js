@@ -156,6 +156,25 @@
     return stops.map(function (s) { return s.tag === 'R' ? s : ordered[index++]; });
   }
 
+  function moveMarker(stops, markerNums, markerNumber, target) {
+    var group = stops.filter(function (s) { return markerNums[s.id] === markerNumber; });
+    if (!group.length || group.some(function (s) { return s.tag === 'H'; })) return null;
+    var rest = stops.filter(function (s) { return markerNums[s.id] !== markerNumber; });
+    var numbers = [];
+    rest.forEach(function (s) {
+      var n = markerNums[s.id];
+      if (n != null && numbers.indexOf(n) < 0) numbers.push(n);
+    });
+    var next = numbers[target - 1];
+    var at = next == null ? rest.length : rest.findIndex(function (s) { return markerNums[s.id] === next; });
+    var home = rest.findIndex(function (s) { return s.tag === 'H'; });
+    if (home >= 0) at = Math.min(at, home);
+    var ordered = pickupOrder(rest.slice(0, at).concat(group, rest.slice(at)));
+    var first = ordered.indexOf(group[0]);
+    if (!group.every(function (s, i) { return ordered[first + i] === s; })) return null;
+    return ordered;
+  }
+
   function jobKm(stops) {
     var points = stops.filter(hasCoords);
     var km = 0;
@@ -611,6 +630,7 @@
     routeFile: routeFile,
     mergeRoute: mergeRoute,
     pickupOrder: pickupOrder,
+    moveMarker: moveMarker,
     jobKm: jobKm,
     syncJobPlans: syncJobPlans,
     estimateDay: estimateDay,

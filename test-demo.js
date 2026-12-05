@@ -9,6 +9,67 @@ const reckoner = require('./pay-reckoner');
 
 const app = fs.readFileSync(require('node:path').join(__dirname, 'app.js'), 'utf8');
 
+test('marker editing moves shared stops together without moving Home', () => {
+  const stops = [
+    { id: 'a', tag: 'SC' }, { id: 'b', tag: 'SC' },
+    { id: 'c', tag: 'SC' }, { id: 'h', tag: 'H' }
+  ];
+  const numbers = { a: 1, b: 2, c: 1, h: 3 };
+  assert.deepEqual(routeLogic.moveMarker(stops, numbers, 1, 2).map(stop => stop.id), ['b', 'a', 'c', 'h']);
+  assert.equal(routeLogic.moveMarker(stops, numbers, 3, 1), null);
+});
+
+test('resizing the map also resizes the basemap after its container updates', () => {
+  const start = app.indexOf('  function refreshMapSize() {');
+  const end = app.indexOf('  var glLayer', start);
+  assert.ok(start >= 0 && end > start);
+  const calls = [];
+  let frame;
+  const context = {
+    map: { invalidateSize: () => calls.push('leaflet') },
+    glLayer: { getMaplibreMap: () => ({ resize: () => calls.push('maplibre') }) },
+    window: { requestAnimationFrame: callback => { frame = callback; } }
+  };
+  vm.runInNewContext(app.slice(start, end), context);
+  context.refreshMapSize();
+  assert.deepEqual(calls, ['leaflet']);
+  frame();
+  assert.deepEqual(calls, ['leaflet', 'maplibre']);
+});
+
+test('pay preset choices are numbered without changing their saved values', () => {
+  const html = fs.readFileSync(require('node:path').join(__dirname, 'index.html'), 'utf8');
+  const options = html.match(/<select id="pay-preset" hidden>([\s\S]*?)<\/select>/)[1];
+  const entries = Array.from(options.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g));
+  assert.deepEqual(entries.map(entry => entry[1]), [
+    'courier', 'truck', 'truck2', 'truckheavy', 'truckhourly', 'truckemployee',
+    'trucklinehaul', 'truckday', 'truckhiab', 'parcel', 'company', 'amazon',
+    'uber', 'pizza', 'taxi', 'supermarket'
+  ]);
+  entries.forEach((entry, index) => assert.match(entry[2], new RegExp('^' + (index + 1) + '\\. ')));
+});
+
+test('demo truck presets use their own rates unless a distance sheet was explicitly chosen', () => {
+  const start = app.indexOf('    function withReckoner(s) {');
+  const end = app.indexOf('    function payUsed()', start);
+  const context = { DEMO: '30', demoSheet: () => 'sample', parseSheet: () => [666, 714],
+    rateDefaults: { 'rate-percent-SC': 100 } };
+  vm.runInNewContext(app.slice(start, end), context);
+  const stops = [
+    { id: 'p', jobId: 'j', kind: 'P', tag: 'SC', lat: 0, lon: 0 },
+    { id: 'd', jobId: 'j', kind: 'D', tag: 'SC', lat: 0, lon: 0.001 }
+  ];
+  const rates = { mode: 'job', 'estimate-base': '80', 'rate-percent-SC': '100' };
+  for (const preset of ['truck', 'truck2', 'truckheavy', 'truckhourly', 'truckemployee', 'trucklinehaul', 'truckday', 'truckhiab']) {
+    const truck = context.withReckoner({ ...rates, preset });
+    assert.equal(routeLogic.estimateDay(stops, [], '2026-12-06', truck).dayCents, 8000);
+    const selected = context.withReckoner({ ...rates, preset, 'use-reckoner': 'yes' });
+    assert.equal(routeLogic.estimateDay(stops, [], '2026-12-06', selected).dayCents, 666);
+  }
+  const courier = context.withReckoner({ ...rates, preset: 'courier' });
+  assert.equal(routeLogic.estimateDay(stops, [], '2026-12-06', courier).dayCents, 666);
+});
+
 function loadDemo(search, entries) {
   const storage = Object.assign({}, entries);
   const context = {
@@ -274,7 +335,7 @@ test('shared MD picker stays on its marker and swaps the editable stop in place'
   mpPicker.children[2].children[1].listeners.click({ stopPropagation() {} });
   assert.equal(pickupMarker.options.stopId, 'drop-4');
   assert.equal(pickupMarker.options.pickerStopId, 'pickup');
-  assert.equal(pickupMarker.icon.number, 5);
+  assert.equal(pickupMarker.icon, undefined);
   assert.equal(content, 'drop-4');
   assert.equal(reopened, undefined);
 });

@@ -300,14 +300,14 @@ input, select, textarea {
 .pin { position: relative; }
 .pin .pk {
   position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 9px;
-  height: 9px;
+  top: 8px;
+  right: -7px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 1px solid #fff;
-  font-size: 6px;
-  line-height: 7px;
+  font-size: 8px;
+  line-height: 9px;
   text-align: center;
   color: #fff;
 }
@@ -622,7 +622,7 @@ div.stop-price { margin: 0; }
 .pin.sq .pb { border-radius: 30% 30% 30% 0; }
 .pin.k-p .pb { border-color: #2ecc71; }
 .pin.k-d .pb { border-color: #e5322d; }
-.pin .pn { position: relative; font-size: 12px; font-weight: 700; line-height: 1; }
+.pin .pn { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; fill: currentColor; font-size: 12px; font-weight: 700; overflow: hidden; }
 .pin .ptime { top: -13px; font-size: 11px; font-weight: 700; line-height: 1.1; padding: 1px 3px; border-radius: 3px; background: rgba(11, 31, 58, 0.9); }
 .num-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .num-row .num-edit { margin-bottom: 0; width: 64px; }
