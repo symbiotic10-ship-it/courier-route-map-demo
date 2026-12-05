@@ -856,8 +856,8 @@
         v: { mode: 'hourly', base: '32.00', gst: 'no' }
       },
       amazon: {
-        note: 'Paid a set amount per shift using your own car or van and fuel.',
-        v: { mode: 'fixed', base: '128.00', 'base-gst': 'inclusive', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
+        note: 'Paid per delivery block (A$128 for 4 hours). Two blocks make an 8-hour day. You pay your own fuel.',
+        v: { mode: 'hourly', base: '32.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
       },
       uber: {
         note: 'Paid per delivery with an active-time minimum. You pay your own fuel.',
