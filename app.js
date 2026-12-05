@@ -5072,6 +5072,7 @@
       var report = window.HtmlReport.log(JSON.parse(data).entries, fmtTime, logExportEstimates());
       var result = await shareHtmlReport('courier-log-' + dayKey(Date.now()) + '-' + Date.now().toString(36) + '.html', report, 'text/html');
       if (result === 'download') toast('Log HTML report downloaded.');
+      else if (result === 'saved') toast('Log HTML report saved.');
     } catch (error) {
       if (error.name !== 'AbortError' && !/cancel/i.test(String(error.message || ''))) {
         toast('Could not share log report: ' + error.message);
