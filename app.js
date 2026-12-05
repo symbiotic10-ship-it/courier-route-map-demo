@@ -976,12 +976,13 @@
         'deduction-insurance': 'Weekly insurance (A$)', 'deduction-comms': 'Weekly communications (A$)',
         'deduction-other': 'Other weekly deductions (A$)', 'deductions-gst': 'Weekly deductions GST treatment'
       };
-      var entered = Object.keys(labels).filter(function (name) { return $('pay-' + name).value !== ''; }).map(function (name) {
+      var noCodes = ['company', 'amazon', 'uber', 'pizza', 'taxi', 'supermarket'].indexOf($('pay-preset').value) !== -1;
+      var entered = Object.keys(labels).filter(function (name) { return $('pay-' + name).value !== '' && !(noCodes && name === 'estimate-base'); }).map(function (name) {
         var value = $('pay-' + name).value;
         return labels[name] + ': ' + (descriptions[name] ? descriptions[name][value] : value);
       });
       var codeNames = { SC: 'SC (standard)', SH: 'SH', EX: 'EX (express)', EC: 'EC', ESW: 'ESW', EH: 'EH', VC: 'VC (VIP)', E1V: 'E1V', SHT: 'SHT', SHV: 'SHV', S1T: 'S1T', S1V: 'S1V', EHT: 'EHT', EHV: 'EHV', E1T: 'E1T' };
-      var codeLines = Object.keys(codeNames).filter(function (code) { return $('pay-rate-percent-' + code).value !== ''; }).map(function (code) {
+      var codeLines = noCodes ? [] : Object.keys(codeNames).filter(function (code) { return $('pay-rate-percent-' + code).value !== ''; }).map(function (code) {
         return codeNames[code] + ': ' + $('pay-rate-percent-' + code).value + '% of base';
       });
       entered = entered.concat(codeLines);
@@ -1004,6 +1005,7 @@
         '6. Current fuel surcharge / levy (% of job OR $ per km) and any weekly cap ($):',
         '7. Different rates for job types (e.g. standard, express, VIP, other codes)? List each type/code and its rate (% of base or $):'
       ];
+      if (noCodes) questions = questions.filter(function (q) { return q.indexOf('job types') === -1; });
       return questions.concat([
         '',
         entered.length ? 'What I have in my app now (tell me if anything is wrong):\n- ' + entered.join('\n- ') : 'I have no rates entered in my app yet.',
