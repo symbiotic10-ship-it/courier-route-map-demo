@@ -666,7 +666,7 @@
         var day = resolveLogDay(state.logDate, Date.now());
         var plannedMs = 0;
         if (settingsUsed.mode === 'hourly' && day === dayKey(Date.now())) {
-          plannedMs = Math.max(0, RL.schedule(state.stops, startPoint(), Date.now(), state.speed).end - Date.now());
+          plannedMs = Math.max(0, RL.schedule(state.stops, startPoint(), Date.now(), effSpeed()).end - Date.now());
         }
         var total = RL.estimateDay(state.stops, state.log, day, settingsUsed, plannedMs);
         var presetTag = PRESET_TAGS[settingsUsed.preset];
@@ -2076,7 +2076,7 @@
   function smsText(s) {
     var text = 'Hi, your courier is on the way to ' + s.label;
     if (state.calculated) {
-      var sched = RL.schedule(state.stops, startPoint(), Date.now(), state.speed);
+      var sched = RL.schedule(state.stops, startPoint(), Date.now(), effSpeed());
       var i = state.stops.indexOf(s);
       if (i >= 0 && sched.items[i]) text += ' with an estimated arrival around ' + fmtTime(sched.items[i].arrive);
     }
@@ -2621,7 +2621,7 @@
       return keys;
     }
     if (state.calculated && gps) path.push([gps.lat, gps.lon]);
-    var sched = state.calculated ? RL.schedule(state.stops, startPoint(), Date.now(), state.speed) : null;
+    var sched = state.calculated ? RL.schedule(state.stops, startPoint(), Date.now(), effSpeed()) : null;
     state.stops.forEach(function (s, i) {
       if (!RL.hasCoords(s)) return;
       path.push([s.lat, s.lon]);
@@ -4635,6 +4635,7 @@
     if (followId === null && navigator.geolocation) {
       followId = navigator.geolocation.watchPosition(function (p) {
         if (DEMO !== undefined && state.demoStart) return;
+        noteSpeed(p);
         applyGps(p);
         // An open popup means the driver is working on a stop; do not yank the map back to the GPS dot.
         if (panOn && !popupIsOpen) map.panTo([gps.lat, gps.lon]);
@@ -4680,6 +4681,21 @@
   }
   map.on('dragstart', function () { pauseFollow(); });
 
+  // Live driving speed: a smoothed average of recent moving GPS readings. Stopped, no reading or a stale reading uses the saved speed.
+  var liveKmh = null;
+  var liveAt = 0;
+  function noteSpeed(p) {
+    var ms = p && p.coords ? p.coords.speed : null;
+    if (typeof ms !== 'number' || !isFinite(ms)) return;
+    var kmh = ms * 3.6;
+    if (kmh < 8) return;
+    kmh = Math.min(110, kmh);
+    liveKmh = liveKmh === null || Date.now() - liveAt > 600000 ? kmh : liveKmh * 0.9 + kmh * 0.1;
+    liveAt = Date.now();
+  }
+  function effSpeed() {
+    return liveKmh !== null && Date.now() - liveAt < 600000 ? Math.max(15, liveKmh) : state.speed;
+  }
   function startPoint() {
     if (gps) return gps;
     for (var i = 0; i < state.stops.length; i++) {
@@ -5327,7 +5343,7 @@
     var ol = $('list');
     var keepScroll = ol.scrollTop;
     ol.textContent = '';
-    var sched = state.calculated ? RL.schedule(state.stops, startPoint(), Date.now(), state.speed) : null;
+    var sched = state.calculated ? RL.schedule(state.stops, startPoint(), Date.now(), effSpeed()) : null;
     state.stops.forEach(function (s, i) {
       var t = TAGS[s.tag];
       var li = document.createElement('li');
@@ -5543,7 +5559,7 @@
       text += ' &middot; Estimated run <b>' + RL.jobKm(points).toFixed(1) + ' km</b>';
     }
     if (state.calculated && state.stops.length) {
-      var sched = RL.schedule(state.stops, startPoint(), Date.now(), state.speed);
+      var sched = RL.schedule(state.stops, startPoint(), Date.now(), effSpeed());
       text += ' &middot; Total <b>' + fmtDuration(sched.end - Date.now()) + '</b> &middot; Finish about <b>' + fmtTime(sched.end) + '</b>';
     } else if (state.stops.length) {
       text += ' &middot; Press Calculate';
