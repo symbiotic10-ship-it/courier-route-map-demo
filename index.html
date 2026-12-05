@@ -256,6 +256,7 @@
               <input id="pay-fuel-use" type="number" min="0" step="0.01" inputmode="decimal">
             </label>
           </div>
+          <div id="pay-courier-rates">
           <h3>Service rate percentages</h3>
           <p class="note">Full rate as a percentage of the SC base: 100% is the base, 113% is the base plus 13%. These examples need company confirmation. Leave unknown rates blank. The rough estimate uses your temporary base, or your saved base in per-job mode, and these percentages. It does not add GST, surcharge, bonuses or subtract deductions.</p>
           <div class="expense-fields">
@@ -275,6 +276,29 @@
             <label>EHV (%) <input id="pay-rate-percent-EHV" type="number" min="0" step="0.01" inputmode="decimal" value="168.92"></label>
             <label>E1T (%) <input id="pay-rate-percent-E1T" type="number" min="0" step="0.01" inputmode="decimal" value="365.92"></label>
           </div>
+          </div>
+          <div id="pay-truck-rates" hidden>
+                      <h3>Truck service rate percentages</h3>
+                      <p class="note">Full rate as a percentage of the 2T base. 100% is the base, 125% is the base plus 25%. These are sample rates; confirm them with your company and leave unknown rates blank.</p>
+                      <div class="expense-fields">
+                        <label>2T Van / Tray, base (%) <input id="pay-rate-percent-2T" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>2T-EX Express / Direct (%) <input id="pay-rate-percent-2T-EX" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>4T Tautliner / Pantech (%) <input id="pay-rate-percent-4T" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>4T-TG with Tailgate Lifter (%) <input id="pay-rate-percent-4T-TG" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>6T Medium Rigid (%) <input id="pay-rate-percent-6T" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>8T Heavy Rigid (%) <input id="pay-rate-percent-8T" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>12T Heavy Rigid, 10-12 pallet (%) <input id="pay-rate-percent-12T" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>HIAB Crane / Hiab Lift (%) <input id="pay-rate-percent-HIAB" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>SEMI Semi-Trailer / Flat Top (%) <input id="pay-rate-percent-SEMI" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                        <label>AH After Hours / Weekend Callout (%) <input id="pay-rate-percent-AH" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                      </div>
+                      <h3>Truck loading and waiting</h3>
+                      <div class="expense-fields">
+                        <label>Free loading / unloading allowance (minutes) <input id="pay-free-load" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 20"></label>
+                        <label>Waiting / detention rate (A$ per minute) <input id="pay-wait-rate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 1.35"></label>
+                        <label>Billing increment (minutes) <input id="pay-wait-increment" type="number" min="0" step="1" inputmode="decimal" placeholder="1 or 15"></label>
+                      </div>
+                      </div>
           <h3>Detention and weekly deductions</h3>
           <p class="note">When pay is connected, detention will be entered manually per job. Enter weekly fees according to the GST selection below. For mixed GST treatment, enter the final amounts and select includes GST. Leave unknown amounts blank.</p>
           <div class="expense-fields">

@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE = 'crm-static-v456';
+var CACHE = 'crm-static-v457';
 var TILES = 'crm-tiles-v1';
 var MAX_TILES = 400;
 var ASSETS = [

@@ -311,7 +311,9 @@
       'rate-percent-ESW': '129.28', 'rate-percent-EH': '168.92', 'rate-percent-VC': '175.08', 'rate-percent-E1V': '328.38',
             'rate-percent-SHT': '136.64', 'rate-percent-SHV': '135.14', 'rate-percent-S1T': '292.79', 'rate-percent-S1V': '262.76',
             'rate-percent-EHT': '170.72', 'rate-percent-EHV': '168.92', 'rate-percent-E1T': '365.92' };
-    var addedFields = Object.keys(rateDefaults).concat(['estimate-base', 'base-gst', 'detention-gst', 'deduction-admin',
+    var truckRateCodes = ['2T', '2T-EX', '4T', '4T-TG', '6T', '8T', '12T', 'HIAB', 'SEMI', 'AH'];
+    var truckFields = truckRateCodes.map(function (code) { return 'rate-percent-' + code; }).concat(['free-load', 'wait-rate', 'wait-increment']);
+    var addedFields = Object.keys(rateDefaults).concat(truckFields, ['estimate-base', 'base-gst', 'detention-gst', 'deduction-admin',
       'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst', 'use-reckoner', 'sheet']);
     var fields = ['mode', 'base', 'contractor-share', 'heavy-type', 'heavy', 'distance', 'surcharge-type', 'surcharge', 'weekly-cap', 'cap-gst', 'gst', 'fuel-price', 'fuel-use', 'company-email', 'company-phone'].concat(addedFields);
     var choices = {
@@ -795,7 +797,9 @@
       },
       truck: {
         note: 'Owner-driver truck paid per job, often as a share of the job price. Sample is a mid-size rigid (about 4-6t). Small trucks pay less and 8t+ trucks pay much more, so enter your own per-job rate.',
-        v: { mode: 'job', base: '120.00', 'estimate-base': '120.00', 'base-gst': 'exclusive', 'contractor-share': '80', 'heavy-type': 'flat', heavy: '15.00', distance: '1.65', 'surcharge-type': 'percent', surcharge: '16.5', gst: 'yes', 'fuel-price': '2.58', 'fuel-use': '20', 'detention-gst': 'exclusive', 'deduction-admin': '50.00', 'deduction-insurance': '150.00', 'deductions-gst': 'inclusive' }
+        v: { mode: 'job', base: '80.00', 'estimate-base': '80.00', 'base-gst': 'exclusive', 'contractor-share': '75', 'heavy-type': 'flat', heavy: '25.00', distance: '2.40', 'surcharge-type': 'percent', surcharge: '18.5', gst: 'yes', 'fuel-price': '2.58', 'fuel-use': '22.0', 'detention-gst': 'exclusive', 'deduction-admin': '55.00', 'deduction-insurance': '115.00', 'deduction-comms': '15.00', 'deductions-gst': 'inclusive',
+          'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
+          'free-load': '20', 'wait-rate': '1.35', 'wait-increment': '1' }
       },
       company: {
         note: 'Paid by the hour in a company van or truck. The company usually pays for fuel.',
@@ -850,7 +854,7 @@
       var defaultPercents = { SC: '100', SH: '135.14', EX: '115', EC: '124.92', ESW: '129.28', EH: '168.92', VC: '175.08', E1V: '328.38', SHT: '136.64', SHV: '135.14', S1T: '292.79', S1V: '262.76', EHT: '170.72', EHV: '168.92', E1T: '365.92' };
       Object.keys(defaultPercents).forEach(function (code) {
         var box = $('pay-rate-percent-' + code);
-        if (box.value === '') box.value = defaultPercents[code];
+        if (id !== 'truck' && box.value === '') box.value = defaultPercents[code];
       });
       if ($('pay-estimate-base').value === '') $('pay-estimate-base').value = $('pay-base').value || '20.00';
       if ($('pay-surcharge-type').value === '') $('pay-surcharge-type').value = 'none';
@@ -860,10 +864,18 @@
       presetNote.textContent = 'Sample rates loaded (unverified examples, not your pay). ' + preset.note + ' Change any box to match your company, then tap Save pay settings.';
       return true;
     }
+    function syncPayGroups() {
+      var preset = $('pay-preset').value;
+      var truck = preset === 'truck' || (preset === '' && truckFields.some(function (name) { return $('pay-' + name).value !== ''; }));
+      $('pay-truck-rates').hidden = !truck;
+      $('pay-courier-rates').hidden = truck;
+    }
     $('pay-preset').addEventListener('change', function () {
       if (!applyPreset(this.value)) this.value = '';
       syncPresetLabel();
+      syncPayGroups();
     });
+    syncPayGroups();
     var quickList = $('map-pay-quick-list');
     if (quickList) {
       Array.prototype.forEach.call($('pay-preset').options, function (option) {
