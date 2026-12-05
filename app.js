@@ -6,7 +6,7 @@
 
   // Manager demo: ?demo=30 (30 sample stops) or ?demo=0 (empty). Uses its own storage so driver data is never touched.
   var DEMO = (/[?&]demo=(\d+)/.exec(location.search) || [])[1];
-  var STORE_KEY = DEMO !== undefined ? (DEMO === '30' ? 'crm.demo8.' : 'crm.demo5.') + DEMO : 'crm.state.v1';
+  var STORE_KEY = DEMO !== undefined ? (DEMO === '30' ? 'crm.demo9.' : 'crm.demo5.') + DEMO : 'crm.state.v1';
   var TRIAL_KEY = 'crm.trialStart';
   var LICENSE_KEY = 'crm.license';
   var BANNER_KEY = 'crm.iosBannerDismissed';
