@@ -702,7 +702,7 @@
         if (code === 'SC' && !(pct > 0)) pct = 100;
         if (pct > 0) codes[code] = rows.map(function (c) { return Math.round(c * pct / 100); });
       });
-      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } }, DEMO !== undefined && s.preset !== 'parcel' ? { 'use-reckoner': 'yes' } : {});
+      return Object.assign({}, s, { reckoner: { label: 'Driver distance sheet', codes: codes } }, DEMO !== undefined && s.preset !== 'parcel' && s.preset !== 'uber' ? { 'use-reckoner': 'yes' } : {});
     }
     function payUsed() {
       if (savedEstimateSettings) return withReckoner(savedEstimateSettings);
@@ -861,7 +861,7 @@
       },
       uber: {
         note: 'Paid per delivery with an active-time minimum. You pay your own fuel.',
-        v: { mode: 'job', base: '32.00', 'base-gst': 'inclusive', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '7.5' }
+        v: { mode: 'job', base: '10.00', 'base-gst': 'inclusive', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '7.5' }
       },
       pizza: {
         blank: true,
