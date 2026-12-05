@@ -251,6 +251,10 @@
   async function shareHtmlReport(name, data, mimeType) {
     var cap = window.Capacitor;
     if (cap && cap.isNativePlatform && cap.isNativePlatform()) {
+      if (cap.Plugins && cap.Plugins.RouteFiles) {
+        var saveResult = await cap.Plugins.RouteFiles.save({ name: name, data: data, overwrite: false });
+        return saveResult.cancelled ? 'cancelled' : 'saved';
+      }
       if (!cap.Plugins || !cap.Plugins.Filesystem || !cap.Plugins.Share) {
         throw new Error('File sharing is not available in this app.');
       }
@@ -261,10 +265,6 @@
       return 'shared';
     }
     var file = new File([data], name, { type: mimeType || 'text/html' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: name });
-      return 'shared';
-    }
     var url = URL.createObjectURL(file);
     var link = document.createElement('a');
     link.href = url;
@@ -1352,9 +1352,9 @@
         var name = 'cdma-accountant-' + taxSelection.year + '-' + taxSelection.period + '-' +
           Date.now().toString(36) + (csv ? '.csv' : '.html');
         var result = await shareHtmlReport(name, content, csv ? 'text/csv' : 'text/html');
-        $('tax-guide-status').textContent = result === 'download' ?
-          'Report downloaded. Attach it to your email; open the HTML report in a browser to print.' :
-          'Share sheet opened. Choose an email app and paste the accountant address.';
+        if (result !== 'cancelled') $('tax-guide-status').textContent = result === 'saved' ?
+          'Report saved. Attach it to your email; open the HTML report in a browser to print.' :
+          'Report downloaded. Attach it to your email; open the HTML report in a browser to print.';
       } catch (error) {
         if (error.name !== 'AbortError' && !/cancel/i.test(String(error.message || ''))) {
           $('tax-guide-status').textContent = 'Could not share accountant report: ' + error.message;
@@ -1524,6 +1524,7 @@
         var result = await shareHtmlReport('cdma-fuel-expenses-' + todayKey() + '-' + Date.now().toString(36) + '.html',
           window.HtmlReport.expenses(ledger));
         if (result === 'download') toast('Expense HTML report downloaded.');
+        else if (result === 'saved') toast('Expense HTML report saved.');
       } catch (error) {
         if (error.name !== 'AbortError' && !/cancel/i.test(String(error.message || ''))) {
           toast('Could not share expense report: ' + error.message);
