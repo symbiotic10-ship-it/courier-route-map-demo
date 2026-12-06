@@ -2029,7 +2029,7 @@
     var t = TAGS[s.tag];
     var cls = 'pin ' + (state.calculated ? 'sq' : 'ci') + (t.dark ? ' dark' : '') + (s.tag !== 'R' ? ' k-' + kindOf(s).toLowerCase() : '') + (splitKind === 'P' ? ' split-p' : splitKind === 'D' ? ' split-d' : '');
     var time = timeMs ? '<span class="ptime' + (more > 0 ? ' ptime-st' : '') + '">' + fmtTime(timeMs) + '</span>' : '';
-    var kb = s.tag !== 'R' ? '<svg class="pk" viewBox="0 0 18 18" role="img" aria-label="' + kindOf(s) + '"><circle cx="9" cy="9" r="8" fill="#fff" stroke="' + (kindOf(s) === 'P' ? '#1f9d55' : '#c62828') + '" stroke-width="2"/><text x="9" y="9" text-anchor="middle" dominant-baseline="central">' + kindOf(s) + '</text></svg>' : '';
+    var kb = s.tag !== 'R' ? '<svg class="pk" viewBox="0 0 18 18" role="img" aria-label="' + kindOf(s) + '"><circle cx="9" cy="9" r="8" fill="#fff" stroke="' + (kindOf(s) === 'P' ? '#1f9d55' : '#c62828') + '" stroke-width="2"/><text x="9.4" y="9.6" text-anchor="middle" dominant-baseline="central">' + kindOf(s) + '</text></svg>' : '';
     var bt = TAGS[topTag] || null;
     var stack = more > 0 ? '<span class="pmore"' + (bt ? ' style="background:' + bt.color + ';color:' + (bt.dark ? '#111' : '#fff') + '"' : '') + '>M' + kindOf(s) + (more + 1) + '</span>' : '';
     var number = String(markerNums[s.id] != null ? markerNums[s.id] : s.num == null ? s.tag : s.num);
