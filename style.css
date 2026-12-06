@@ -631,6 +631,7 @@ div.stop-price { margin: 0; }
 
 #btn-times { position: fixed; top: calc(210px + env(safe-area-inset-top)); right: 10px; z-index: 1100; min-height: 40px; margin: 0; padding: 0 10px; font-weight: 700; background: #0b6b8a; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 #app.hide-times .pin .ptime { display: none; }
+.pin .ptime.ptime-st { transform: translate(-50%, -20px); }
 #app.petrol-open #btn-times { display: none; }
 
 .pin .pk { z-index: 2; font-weight: 800; }
