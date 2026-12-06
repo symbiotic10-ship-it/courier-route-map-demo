@@ -668,7 +668,7 @@
         if (settingsUsed.mode === 'hourly' && day === dayKey(Date.now())) {
           plannedMs = Math.max(0, RL.schedule(state.stops, startPoint(), Date.now(), effSpeed()).end - Date.now());
         }
-        var total = RL.estimateDay(state.stops, state.log, day, settingsUsed, plannedMs);
+        var total = RL.estimateDay(state.stops, state.log, day, settingsUsed, plannedMs, effSpeed());
         var presetTag = PRESET_TAGS[settingsUsed.preset];
         function amount(cents, known, missing) {
           var text = known || !missing ? 'A$' + (cents / 100).toFixed(2) : 'unavailable';
@@ -733,7 +733,7 @@
       var used = payUsed();
       if (!used) return '';
       try {
-        var t = RL.estimateDay(state.stops, state.log, day, used);
+        var t = RL.estimateDay(state.stops, state.log, day, used, 0, effSpeed());
         if (!t.dayKnown) return '';
         var pay = t.dayCents / 100;
         var price = Number(used['fuel-price']);

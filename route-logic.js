@@ -215,7 +215,7 @@
 
   // Hourly = rate x time on site/route; fixed = one amount per shift;
   // manual = fare per trip (flag fall + per-km) x your share.
-  function estimateTimed(stops, entries, day, settings, plannedMs) {
+  function estimateTimed(stops, entries, day, settings, plannedMs, speedKmh) {
     function num(v) { var n = Number(v); return v !== '' && v != null && Number.isFinite(n) && n >= 0 ? n : null; }
     function work(s) { return s.tag !== 'R' && s.tag !== 'H' && s.tag !== 'F'; }
     var rate = num(settings.base);
@@ -235,7 +235,20 @@
     if (mode === 'hourly' || mode === 'fixed') {
       if (!todays.length && !active.length) return out;
       var done = todays.filter(function (e) { return e.outAt && !e.cancelled; });
-      if (mode === 'fixed') { add(Math.round(rate * 100), done.length > 0); return out; }
+      if (mode === 'fixed') {
+        // The shift amount is earned as drop-offs are done (all stops count when there are no drop-offs).
+        var units = {};
+        active.forEach(function (s) { units[s.id] = { kind: s.kind, done: false }; });
+        done.forEach(function (e) { units[e.stopId] = { kind: e.kind, done: true }; });
+        var ids = Object.keys(units);
+        var drops = ids.filter(function (id) { return units[id].kind === 'D'; });
+        var counted = drops.length ? drops : ids;
+        var doneCount = counted.filter(function (id) { return units[id].done; }).length;
+        var fullCents = Math.round(rate * 100);
+        out.dayCents += fullCents; out.dayKnown++;
+        if (doneCount > 0) { out.completedCents += Math.round(fullCents * doneCount / counted.length); out.completedKnown++; }
+        return out;
+      }
       if (!todays.length) {
         // No check-in yet: estimate from the planned route time until the first check-in.
         if (plannedMs > 0 && active.length) { add(Math.round(plannedMs / 3600000 * rate * 100), false); out.planned = true; }
@@ -243,7 +256,10 @@
       }
       var start = Math.min.apply(null, todays.map(function (e) { return e.inAt; }));
       var end = Math.max.apply(null, todays.map(function (e) { return e.outAt || e.inAt; }));
-      add(Math.round((end - start) / 3600000 * rate * 100), done.length > 0);
+      // Count from the route start: the drive to the first stop is paid time too.
+      var first = todays.filter(function (e) { return e.inAt === start; })[0];
+      var leadMs = first && first.distanceKm > 0 ? first.distanceKm / (speedKmh > 0 ? speedKmh : 40) * 3600000 : 0;
+      add(Math.round((leadMs + end - start) / 3600000 * rate * 100), done.length > 0);
       // Stops still to do: add the planned remaining route time so the day total is not just the time worked so far.
       if (plannedMs > 0 && active.length) { out.dayCents += Math.round(plannedMs / 3600000 * rate * 100); out.planned = true; }
       return out;
@@ -273,10 +289,10 @@
     return i <= n ? row[i - 1] : row[n - 1] + (i - n) * (row[n - 1] - row[n - 2]);
   }
 
-  function estimateDay(stops, entries, day, settings, plannedMs) {
+  function estimateDay(stops, entries, day, settings, plannedMs, speedKmh) {
     if (!Array.isArray(stops) || !Array.isArray(entries) || !settings) throw new Error('Estimate data is unavailable.');
     if (settings.mode === 'hourly' || settings.mode === 'fixed' || settings.mode === 'manual' || settings.mode === 'per_km') {
-      return estimateTimed(stops, entries, day, settings, plannedMs);
+      return estimateTimed(stops, entries, day, settings, plannedMs, speedKmh);
     }
     var baseText = settings['estimate-base'] || (settings.mode === 'job' ? settings.base : '');
     if (baseText == null || baseText === '') throw new Error('Save an approximate per-job base rate in pay settings.');
