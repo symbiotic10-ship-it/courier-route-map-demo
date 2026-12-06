@@ -310,7 +310,7 @@ input, select, textarea {
   display: block;
 }
 .pin .pk text { fill: #0d47a1; font-size: 10px; font-weight: 700; font-family: sans-serif; }
-.pin .pmore { position: absolute; left: 40px; top: -18px; z-index: 3; padding: 0 4px; border-radius: 8px; background: #ff9800; color: #111; border: 1px solid #fff; font-size: 11px; font-weight: 900; line-height: 14px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.pin .pmore { position: absolute; left: 16px; top: -18px; z-index: 3; padding: 0 4px; border-radius: 8px; background: #ff9800; color: #111; border: 1px solid #fff; font-size: 11px; font-weight: 900; line-height: 14px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .pin.split-p .pmore { left: -26px; }
 .pin.split-d .pmore { left: 22px; }
 .kind-select { min-height: 30px; padding: 0 10px; margin-right: 0; border: 0; border-radius: 15px; font-size: 13px; font-weight: 700; color: #fff; }
@@ -631,7 +631,7 @@ div.stop-price { margin: 0; }
 
 #btn-times { position: fixed; top: calc(210px + env(safe-area-inset-top)); right: 10px; z-index: 1100; min-height: 40px; margin: 0; padding: 0 10px; font-weight: 700; background: #0b6b8a; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 #app.hide-times .pin .ptime { display: none; }
-.pin .ptime.ptime-st { transform: translate(-50%, -20px); }
+.pin .ptime.ptime-st { transform: translate(-50%, -25px); }
 #app.petrol-open #btn-times { display: none; }
 
 .pin .pk { z-index: 2; font-weight: 800; }
