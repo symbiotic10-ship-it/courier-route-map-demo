@@ -641,7 +641,7 @@ div.stop-price { margin: 0; }
 .pin .pk { display: block; box-sizing: border-box; padding: 0; overflow: visible; }
 
 @media (min-width: 768px) {
-  .pin .ptime { top: -24px; font-size: 13px; padding: 1px 4px; border-radius: 4px; }
+  .pin .ptime { top: -20px; }
 }
 
 .popup-est { margin: 4px 0; font-weight: 700; }
