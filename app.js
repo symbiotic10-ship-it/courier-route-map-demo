@@ -2035,7 +2035,7 @@
     var number = String(markerNums[s.id] != null ? markerNums[s.id] : s.num == null ? s.tag : s.num);
     return L.divIcon({
       className: '',
-      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><svg class="pn" viewBox="0 0 20 20" role="img" aria-label="Marker ' + number + '"><text x="8.6" y="10" text-anchor="middle" dominant-baseline="central" textLength="' + Math.min(18, number.length * 7) + '" lengthAdjust="spacingAndGlyphs">' + number + '</text></svg>' + kb + time + stack + '</div>',
+      html: '<div class="' + cls + '"><i class="pb" style="background:' + t.color + '"></i><svg class="pn" viewBox="0 0 20 20" role="img" aria-label="Marker ' + number + '"><text x="8.8" y="10" text-anchor="middle" dominant-baseline="central" textLength="' + Math.min(18, number.length * 7) + '" lengthAdjust="spacingAndGlyphs">' + number + '</text></svg>' + kb + time + stack + '</div>',
       iconSize: [24, 24],
       iconAnchor: [splitKind === 'P' ? 28 : splitKind === 'D' ? -4 : 12, 30],
       popupAnchor: [0, -30]
