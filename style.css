@@ -913,3 +913,6 @@ button, .popup-actions a, .popup-go, .row .meta .contact, #map .leaflet-bar a,
 #app.ui-hidden > :not(#map):not(#map-top-actions), #app.ui-hidden #btn-wide, #app.ui-hidden #panel { display: none !important; }
 
 #pay-sheet { display: block; width: 100%; font: inherit; font-weight: 400; color: #111; padding: 8px; box-sizing: border-box; }
+
+/* Centre the + on the found-address pin only (numbered markers use svg.pn). */
+.pin b.pn { display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
