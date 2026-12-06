@@ -4621,6 +4621,21 @@
       var point = gpsMarker.getLatLng();
       setDemoStart(+point.lat.toFixed(6), +point.lng.toFixed(6));
     });
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.textContent = 'Delete START';
+    del.addEventListener('click', function () {
+      gpsRequestSeq++;
+      map.closePopup();
+      if (gpsMarker) map.removeLayer(gpsMarker);
+      gpsMarker = null;
+      delete state.demoStart;
+      gps = null;
+      save();
+      renderAll();
+      toast('START deleted. Tap GPS to use your actual location.');
+    });
+    gpsMarker.bindPopup(del);
   }
 
   function setDemoStart(lat, lon) {
