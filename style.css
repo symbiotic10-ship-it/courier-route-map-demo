@@ -818,7 +818,7 @@ div.stop-price { margin: 0; }
 .pin .px { position: absolute; top: -22px; left: -18px; width: 30px; height: 30px; border-radius: 50%; background: #d11a2a; color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0 0 2px; box-sizing: border-box; text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 #selected .sel-x { float: right; margin: -2px 0 0 8px; min-height: 30px; width: 34px; padding: 0; border-radius: 50%; background: #d11a2a; color: #fff; border: 0; font-size: 20px; font-weight: 700; }
 
-#btn-redo { position: fixed; top: calc(115px + env(safe-area-inset-top)); right: 10px; z-index: 1100; min-height: 34px; margin: 0; padding: 0 8px; font-size: 14px; font-weight: 700; background: #0b6b8a; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+#btn-redo { position: fixed; top: calc(80px + env(safe-area-inset-top)); right: 84px; z-index: 1100; min-height: 34px; margin: 0; padding: 0 8px; font-size: 14px; font-weight: 700; background: #0b6b8a; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 #btn-redo[hidden] { display: none; }
 #app.petrol-open #btn-redo { display: none; }
 @media (min-width: 768px) { #app.open #btn-redo { right: calc(44% + 10px); } }
@@ -892,7 +892,7 @@ button, .popup-actions a, .popup-go, .row .meta .contact, #map .leaflet-bar a,
   #btn-undo, #btn-redo, #btn-sort, #btn-addup { min-height: 48px; padding: 0 14px; font-size: 18px; }
   #btn-undo { top: calc(116px + env(safe-area-inset-top)); }
   #btn-sort { top: calc(60px + env(safe-area-inset-top)); }
-  #btn-redo { top: calc(167px + env(safe-area-inset-top)); }
+  #btn-redo { top: calc(167px + env(safe-area-inset-top)); right: 10px; }
   #map-photo-actions button { min-height: 52px; padding: 0 16px; font-size: 18px; }
   #map-pay-actions button { min-height: 48px; font-size: 18px; }
   #driver-fatigue::before { min-height: 48px; font-size: 18px; }
