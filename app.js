@@ -319,7 +319,7 @@
       'deduction-insurance', 'deduction-comms', 'deduction-other', 'deductions-gst', 'use-reckoner', 'sheet']);
     var fields = ['mode', 'base', 'contractor-share', 'heavy-type', 'heavy', 'distance', 'surcharge-type', 'surcharge', 'weekly-cap', 'cap-gst', 'gst', 'fuel-price', 'fuel-use', 'company-email', 'company-phone'].concat(addedFields);
     var choices = {
-      mode: ['', 'job', 'fixed', 'hourly', 'manual'],
+      mode: ['', 'job', 'fixed', 'hourly', 'manual', 'per_km'],
       'heavy-type': ['', 'flat', 'per_kg'],
       'surcharge-type': ['', 'none', 'percent', 'per_km'],
       'cap-gst': ['', 'before', 'after'],
@@ -839,7 +839,7 @@
       },
       trucklinehaul: {
         note: 'Owner-driver prime mover / semi-trailer paid per kilometre for regional and interstate runs.',
-        v: { mode: 'job', base: '2.85', 'estimate-base': '250.00', 'base-gst': 'exclusive', 'contractor-share': '82', 'heavy-type': 'flat', heavy: '50.00', distance: '2.85', 'surcharge-type': 'percent', surcharge: '24.0', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '44.0', 'detention-gst': 'exclusive', 'deduction-admin': '75.00', 'deduction-insurance': '240.00', 'deduction-comms': '20.00', 'deductions-gst': 'inclusive',
+        v: { mode: 'per_km', base: '2.85', 'estimate-base': '250.00', 'base-gst': 'exclusive', 'contractor-share': '82', 'heavy-type': 'flat', heavy: '50.00', distance: '2.85', 'surcharge-type': 'percent', surcharge: '24.0', gst: 'yes', 'fuel-price': '2.15', 'fuel-use': '44.0', 'detention-gst': 'exclusive', 'deduction-admin': '75.00', 'deduction-insurance': '240.00', 'deduction-comms': '20.00', 'deductions-gst': 'inclusive',
           'rate-percent-SC': '100', 'rate-percent-2T': '100', 'rate-percent-2T-EX': '125', 'rate-percent-4T': '120', 'rate-percent-4T-TG': '135', 'rate-percent-6T': '140', 'rate-percent-8T': '160', 'rate-percent-12T': '185', 'rate-percent-HIAB': '215', 'rate-percent-SEMI': '245', 'rate-percent-AH': '150',
           'free-load': '60', 'wait-rate': '1.85', 'wait-increment': '15' }
       },
@@ -861,7 +861,7 @@
       },
       amazon: {
         note: 'Paid per delivery block (A$128 for 4 hours). Two blocks make an 8-hour day. You pay your own fuel.',
-        v: { mode: 'hourly', base: '32.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
+        v: { mode: 'fixed', base: '128.00', gst: 'no', 'fuel-price': '2.08', 'fuel-use': '8.0' }
       },
       uber: {
         note: 'Paid per delivery with an active-time minimum. You pay your own fuel.',
@@ -958,7 +958,7 @@
     }
     function payRequestText(short) {
       var descriptions = {
-        mode: { job: 'Per job', fixed: 'Fixed run / shift', hourly: 'Hourly', manual: 'Manual fares / block payout' },
+        mode: { job: 'Per job', fixed: 'Fixed run / shift', hourly: 'Hourly', per_km: 'Per km', manual: 'Manual fares / block payout' },
         'heavy-type': { flat: 'Flat amount', per_kg: 'Per kg over 25 kg' },
         'surcharge-type': { none: 'None', percent: 'Percent of pay', per_km: 'A$ per km' },
         'cap-gst': { before: 'Before GST', after: 'Including GST' },

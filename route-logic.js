@@ -255,8 +255,9 @@
     groups.forEach(function (g) {
       var withKm = g.e.find(function (e) { return e.jobKm != null; });
       var km = withKm ? withKm.jobKm : g.a.length > 1 ? jobKm(g.a) : null;
-      var fare = (rate || 0) + dist * (km || 0);
       var finished = !g.a.length && g.e.some(function (e) { return e.outAt && !e.cancelled; });
+      if (mode === 'per_km') { add(Math.round(rate * (km || 0) * 100), finished); return; }
+      var fare = (rate || 0) + dist * (km || 0);
       add(Math.round(fare * share), finished);
     });
     return out;
@@ -274,7 +275,7 @@
 
   function estimateDay(stops, entries, day, settings, plannedMs) {
     if (!Array.isArray(stops) || !Array.isArray(entries) || !settings) throw new Error('Estimate data is unavailable.');
-    if (settings.mode === 'hourly' || settings.mode === 'fixed' || settings.mode === 'manual') {
+    if (settings.mode === 'hourly' || settings.mode === 'fixed' || settings.mode === 'manual' || settings.mode === 'per_km') {
       return estimateTimed(stops, entries, day, settings, plannedMs);
     }
     var baseText = settings['estimate-base'] || (settings.mode === 'job' ? settings.base : '');
