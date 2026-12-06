@@ -300,13 +300,13 @@ input, select, textarea {
 .pin { position: relative; }
 .pin .pk {
   position: absolute;
-  top: 6px;
-  right: -9px;
-  width: 15px;
-  height: 15px;
+  top: 4px;
+  right: -12px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 2px solid #fff;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 11px;
   text-align: center;
   color: #0d47a1;
@@ -642,7 +642,7 @@ div.stop-price { margin: 0; }
 #selected.has { background: #d9ecff; color: #0b1f3a; border-color: #2f7fd1; }
 
 #btn-times { right: auto; left: 10px; top: calc(112px + env(safe-area-inset-top)); }
-.pin .pk { display: grid; place-items: center; font-size: 9.5px; box-sizing: border-box; line-height: 1; padding: 0; overflow: visible; }
+.pin .pk { display: flex; align-items: center; justify-content: center; font-size: 10px; box-sizing: border-box; line-height: 1; padding: 0; overflow: visible; }
 
 @media (min-width: 768px) {
   .pin .ptime { top: -24px; font-size: 13px; padding: 1px 4px; border-radius: 4px; }
