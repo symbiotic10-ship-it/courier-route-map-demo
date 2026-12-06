@@ -300,19 +300,20 @@ input, select, textarea {
 .pin { position: relative; }
 .pin .pk {
   position: absolute;
-  top: 8px;
-  right: -7px;
-  width: 11px;
-  height: 11px;
+  top: 6px;
+  right: -9px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  border: 1px solid #fff;
-  font-size: 8px;
-  line-height: 9px;
+  border: 2px solid #fff;
+  font-size: 9px;
+  line-height: 11px;
   text-align: center;
-  color: #fff;
+  color: #0d47a1;
+  background: #fff;
 }
-.pin.k-p .pk { background: #1f9d55; }
-.pin.k-d .pk { background: #c62828; }
+.pin.k-p .pk { border-color: #1f9d55; }
+.pin.k-d .pk { border-color: #c62828; }
 .pin .pmore { position: absolute; left: 10px; top: -16px; z-index: 3; padding: 0 6px; border-radius: 10px; background: #ff9800; color: #111; border: 2px solid #fff; font-size: 16px; font-weight: 900; line-height: 20px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .pin.split-p .pmore { left: -38px; }
 .pin.split-d .pmore { left: 30px; }

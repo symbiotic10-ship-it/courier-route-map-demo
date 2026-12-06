@@ -941,7 +941,7 @@
         var button = document.createElement('button');
         button.type = 'button';
         button.className = 'quick-pay-btn';
-        button.textContent = option.textContent.replace(/^\d+\.\s*/, '');
+        button.textContent = option.textContent;
         button.addEventListener('click', function () {
           if (!applyPreset(option.value)) return;
           $('pay-settings-form').dispatchEvent(new Event('submit', { cancelable: true }));
