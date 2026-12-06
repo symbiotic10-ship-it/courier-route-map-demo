@@ -5982,7 +5982,7 @@
 
   // FuelDaddy may refuse to load inside a frame, so it opens in its own window.
   $('btn-petrol').addEventListener('click', function () {
-    openFuel('https://fueldaddy.com.au/fuel-dashboard/', 'FuelDaddy');
+    window.open('https://fueldaddy.com.au/fuel-dashboard/', '_blank', 'noopener');
   });
   var FUELWATCH_URL = 'https://www.fuelwatch.wa.gov.au/';
   var suburb = '';
@@ -6004,7 +6004,7 @@
       navigator.clipboard.writeText(suburb).then(function () { toast('Suburb copied: ' + suburb); }, function () { /* ignore */ });
     }
     panelUrl = FUELWATCH_URL;
-    openFuel(FUELWATCH_URL, 'FuelWatch');
+    window.open(FUELWATCH_URL, '_blank', 'noopener');
   });
   $('btn-map-search').addEventListener('click', function () {
     var inputs = Array.prototype.slice.call(document.querySelectorAll('#batch-rows textarea'));
